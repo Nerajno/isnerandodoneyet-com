@@ -8,7 +8,7 @@ theme.init();
 </script>
 
 <template>
-  <div class="min-h-screen" style="background-color: var(--color-bg);">
+  <div class="min-h-screen" style="background-color: var(--bg);">
     <app-header />
     <main class="w-full max-w-7xl mx-auto px-4 py-8">
       <router-view />

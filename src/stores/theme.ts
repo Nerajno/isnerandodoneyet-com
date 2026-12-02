@@ -21,14 +21,14 @@ export const useThemeStore = defineStore('theme', () => {
     });
   }
 
+  // Mirrors @nerajno/dialects/theme-init.js (inlined in index.html):
+  // a .dark/.light class plus data-theme on <html>.
   function apply() {
-    if (isDarkMode.value) {
-      document.documentElement.classList.add('dark');
-      document.documentElement.classList.remove('light');
-    } else {
-      document.documentElement.classList.add('light');
-      document.documentElement.classList.remove('dark');
-    }
+    const theme = isDarkMode.value ? 'dark' : 'light';
+    const html = document.documentElement;
+    html.classList.remove('dark', 'light');
+    html.classList.add(theme);
+    html.setAttribute('data-theme', theme);
   }
 
   function toggle() {
