@@ -6,16 +6,14 @@ const theme = useThemeStore();
 
 <template>
   <header class="app-header">
-    <div class="max-w-7xl mx-auto px-6 flex justify-between items-center h-16">
+    <!-- One nav for every width: a second row under the logo on phones,
+         inline between logo and controls from md up. -->
+    <div class="header-bar">
 
       <!-- Logo -->
-      <router-link to="/" class="logo">
-        <span class="logo-full hidden sm:inline">IsNerandoDoneYet</span>
-        <span class="logo-short sm:hidden">INDY</span>
-      </router-link>
+      <router-link to="/" class="logo">IsNerandoDoneYet</router-link>
 
-      <!-- Desktop Nav -->
-      <nav class="main-nav hidden md:flex" aria-label="Main navigation">
+      <nav class="main-nav" aria-label="Main navigation">
         <router-link to="/" class="nav-link" active-class="nav-link--active" exact-active-class="nav-link--active">
           About
         </router-link>
@@ -31,12 +29,13 @@ const theme = useThemeStore();
       </nav>
 
       <!-- Right-side controls -->
-      <div class="flex items-center gap-2">
+      <div class="header-controls">
         <button
-          @click="theme.toggle()"
+          type="button"
           class="theme-toggle"
-          aria-label="Toggle dark mode"
-          title="Toggle dark mode"
+          :aria-label="theme.isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+          :title="theme.isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+          @click="theme.toggle()"
         >
           <!-- Sun icon — shown in dark mode -->
           <svg v-if="theme.isDarkMode" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -59,51 +58,55 @@ const theme = useThemeStore();
 /* ── Header shell ─────────────────────────────────────── */
 .app-header {
   @apply sticky top-0 z-10;
-  @apply bg-surface/80;
-  @apply backdrop-blur-md;
+  @apply bg-surface/80 backdrop-blur-md;
   @apply border-b border-surface;
-  @apply shadow-sm;
+}
+
+/* Phones: logo + controls on row one, nav on row two.
+   md and up: logo · nav · controls on one row. */
+.header-bar {
+  @apply mx-auto flex max-w-7xl flex-wrap items-center px-4 sm:px-6;
+  @apply md:h-16 md:flex-nowrap md:justify-between;
 }
 
 /* ── Logo ─────────────────────────────────────────────── */
 .logo {
-  @apply text-lg font-bold tracking-tight;
-  @apply text-strong;
-  @apply hover:text-accent;
-  @apply transition-colors;
-  @apply min-w-0 flex-shrink-0;
+  @apply order-1 py-2 text-lg font-bold tracking-tight text-strong md:py-0;
+  @apply transition-colors hover:text-accent;
+  @apply min-w-0 shrink-0;
   text-decoration: none;
 }
 
-.logo-short {
-  @apply text-base;
-}
-
-/* ── Desktop nav ──────────────────────────────────────── */
+/* ── Nav ──────────────────────────────────────────────── */
 .main-nav {
-  @apply items-center gap-8;
+  @apply order-3 flex w-full items-center gap-5 overflow-x-auto;
+  @apply md:order-2 md:w-auto md:gap-8 md:overflow-visible;
 }
 
 .nav-link {
-  @apply text-sm font-medium;
-  @apply text-body;
-  @apply hover:text-accent;
-  @apply transition-colors duration-150;
-  @apply py-1 border-b-2 border-transparent;
+  @apply text-sm font-medium whitespace-nowrap text-body;
+  @apply transition-colors duration-150 hover:text-accent;
+  /* 44px tall touch target on phones; the bottom border marks the active page */
+  @apply flex min-h-[44px] items-center border-b-2 border-transparent md:min-h-0 md:py-1;
+  text-decoration: none;
+}
+.nav-link:hover {
   text-decoration: none;
 }
 
 .nav-link--active {
-  @apply text-accent;
+  @apply border-accent text-accent;
 }
 
-/* ── Theme toggle ─────────────────────────────────────── */
+/* ── Controls ─────────────────────────────────────────── */
+.header-controls {
+  @apply order-2 ml-auto flex items-center gap-2 md:order-3 md:ml-0;
+}
+
 .theme-toggle {
-  /* min 44×44px touch target */
-  @apply flex items-center justify-center w-11 h-11 rounded-full;
-  @apply text-soft;
-  @apply hover:bg-surface-alt;
-  @apply transition-colors;
+  /* 44×44 CSS px touch target: px, not rem, because the build surface scales rem to 0.875 */
+  @apply flex size-[44px] items-center justify-center rounded-full text-soft;
+  @apply transition-colors hover:bg-surface-alt hover:text-strong;
   background-color: transparent;
   border: none;
   box-shadow: none;
