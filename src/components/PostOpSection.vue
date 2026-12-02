@@ -1,46 +1,70 @@
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue';
+
+const props = defineProps<{
+  year: number;
   notes?: string;
   recap?: string[];
-  year?: number;
+  /** The year still in progress is reviewed "so far". */
+  current?: boolean;
 }>();
+
+const headingId = computed(() => `review-${props.year}`);
+const hasRecap = computed(() => (props.recap?.length ?? 0) > 0);
 </script>
 
 <template>
-  <section class="mt-20 border-t border-surface pt-12" aria-labelledby="postop-heading">
-    <h2 id="postop-heading" class="text-2xl font-bold text-strong mb-2 font-heading">
-      {{ year ? `${year} — Reflections & Recap` : 'Reflections & Recap' }}
+  <!-- One heading names the section; notes and takeaways need no labels of their own. -->
+  <section class="review" :aria-labelledby="headingId">
+    <h2 :id="headingId" class="review-heading">
+      {{ current ? `${year} so far` : `${year} in review` }}
     </h2>
-    <p class="text-sm text-soft mb-8">
-      Notes and key takeaways from the year.
-    </p>
 
-    <div v-if="notes || (recap && recap.length > 0)" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-      <!-- Notes -->
-      <div v-if="notes" class="bg-surface-card rounded-xl p-6 shadow border border-surface">
-        <h3 class="text-sm font-semibold uppercase tracking-widest text-muted mb-3">Notes</h3>
-        <p class="text-body leading-relaxed">{{ notes }}</p>
-      </div>
+    <p v-if="notes" class="review-notes">{{ notes }}</p>
 
-      <!-- Recap -->
-      <div v-if="recap && recap.length > 0" class="bg-surface-card rounded-xl p-6 shadow border border-surface">
-        <h3 class="text-sm font-semibold uppercase tracking-widest text-muted mb-3">Key Takeaways</h3>
-        <ul class="space-y-3">
-          <li
-            v-for="(point, i) in recap"
-            :key="i"
-            class="flex items-start gap-2 text-body"
-          >
-            <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-            <span>{{ point }}</span>
-          </li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Empty state -->
-    <div v-else class="bg-surface-card rounded-xl p-8 shadow border border-dashed border-surface text-center">
-      <p class="text-muted italic">Reflections for this year haven't been added yet.</p>
-    </div>
+    <template v-if="hasRecap">
+      <!-- A subheading only when the list follows notes; alone, the section heading covers it. -->
+      <h3 v-if="notes" class="review-subheading">Takeaways</h3>
+      <ul class="review-list">
+        <li v-for="(point, i) in recap" :key="i">{{ point }}</li>
+      </ul>
+    </template>
   </section>
 </template>
+
+<style scoped>
+@reference "../style.css";
+
+.review {
+  @apply mt-16 border-t border-surface pt-8;
+}
+
+.review-heading {
+  @apply m-0 mb-4 text-lg font-bold text-strong;
+  letter-spacing: 0;
+}
+
+.review-notes {
+  @apply m-0 max-w-[65ch] text-base leading-relaxed text-body;
+  text-wrap: pretty;
+}
+
+.review-subheading {
+  @apply m-0 mt-8 mb-3 text-sm font-bold text-strong;
+}
+
+.review-list {
+  @apply m-0 flex max-w-[65ch] list-none flex-col gap-2.5 p-0;
+}
+
+.review-list li {
+  @apply relative pl-5 text-sm leading-relaxed text-body;
+  text-wrap: pretty;
+}
+
+/* Marker: a small filled slot, the board's own unit. */
+.review-list li::before {
+  content: '';
+  @apply absolute top-[0.55em] left-0 size-2 rounded-[2px] bg-accent;
+}
+</style>
