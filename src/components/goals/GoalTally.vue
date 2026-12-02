@@ -30,7 +30,12 @@ const slots = computed(() =>
 
 <template>
   <!-- Decorative: the count and status text carry the same information. -->
-  <div class="tally" :class="{ 'has-active': active != null, 'is-animated': animate }" aria-hidden="true">
+  <div
+    class="tally"
+    :class="{ 'has-active': active != null, 'is-animated': animate }"
+    :style="{ '--cols': Math.min(total, 10) }"
+    aria-hidden="true"
+  >
     <span
       v-for="slot in slots"
       :key="slot.n"
@@ -48,7 +53,8 @@ const slots = computed(() =>
 <style scoped>
 .tally {
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  /* One row per goal: a goal of 5 is five slots wide, overflow wraps below. */
+  grid-template-columns: repeat(var(--cols, 10), minmax(0, 1fr));
   gap: 4px;
 }
 

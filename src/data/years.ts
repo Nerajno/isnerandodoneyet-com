@@ -666,13 +666,13 @@ export const initialYears: YearlyData[] = [
   {
     year: 2022,
     items: [
-      { total: 10, completed: 10, title: 'Talks', category: 'Talks' },
+      { total: 10, completed: 12, title: 'Talks', category: 'Talks' },
       { total: 10, completed: 2, title: 'Projects', category: 'Projects' },
       { total: 10, completed: 2, title: 'Articles', category: 'Articles' },
       { total: 5, completed: 1, title: 'Media', category: 'Media' },
     ],
     updates: [
-      // TALKS - 10 completed
+      // TALKS - 12 completed
       {
         date: 'April 1, 2022',
         text: 'Created a list of talks on',

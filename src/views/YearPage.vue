@@ -1,99 +1,87 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { useProgressStore } from '../stores/progress';
-import ProgressCard from '../components/ProgressCard.vue';
-import PostOpSection from '../components/PostOpSection.vue';
-import AccordionWithCheckboxes from '../components/AccordionWithCheckboxes.vue';
-import { useLocalStorage } from '../composables/useLocalStorage';
-import { useReveal } from '../composables/useReveal';
-
-useReveal();
+import YearBoard from '../components/goals/YearBoard.vue';
 
 const props = defineProps<{ year: number }>();
-const router = useRouter();
 const progressStore = useProgressStore();
-const { getCheckbox, setCheckbox } = useLocalStorage();
 
 const yearData = computed(() => progressStore.getYearData(props.year));
+const isCurrent = computed(() => props.year === new Date().getFullYear());
 
-const categories = computed(() =>
-  yearData.value?.items.map((item, index) => ({ id: index + 1, ...item })) ?? []
-);
+/** Neighbouring tracked years, for stepping through the record. */
+const trackedYears = computed(() => progressStore.years.map((y) => y.year).sort((a, b) => a - b));
+const prevYear = computed(() => [...trackedYears.value].reverse().find((y) => y < props.year));
+const nextYear = computed(() => trackedYears.value.find((y) => y > props.year));
 
-const totalProgressPercentage = computed(() =>
-  progressStore.calculateOverallProgress(props.year)
-);
-
-function getSectionItems(category: string) {
-  return yearData.value?.updates.filter((u) => u.category === category) || [];
-}
-
-const uniqueCategories = computed(() =>
-  [...new Set(yearData.value?.updates.map((u) => u.category) ?? [])]
-);
+/** Stepping between years keeps the reader's Board/Log choice. */
+const route = useRoute();
+const yearLink = (y: number) => ({ path: `/year/${y}`, query: route.query });
 </script>
 
 <template>
-  <main id="main-content" tabindex="-1" aria-label="Year detail" class="outline-none">
-    <div v-if="yearData">
-      <div class="flex items-center gap-4 mb-4">
-        <button
-          @click="router.back()"
-          class="text-sm text-accent hover:underline"
-          aria-label="Go back"
-        >
-          ← Back
-        </button>
-      </div>
-
-      <h1 class="text-4xl font-bold text-center mb-4 text-strong font-heading">
-        {{ year }}
-      </h1>
-
-      <div class="text-center mb-12" aria-live="polite" aria-atomic="true">
-        <span class="text-6xl font-bold text-strong">{{ totalProgressPercentage }}%</span>
-        <p class="text-lg text-soft mt-1">complete</p>
-      </div>
-
-      <section class="mb-16" aria-labelledby="goals-heading" data-reveal>
-        <h2 id="goals-heading" class="text-3xl font-semibold text-center mb-8 text-strong font-heading">
-          {{ year }} Goals Progress
-        </h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <progress-card
-            v-for="category in categories"
-            :key="category.id"
-            :item="category"
-          />
-        </div>
-      </section>
-
-      <section v-if="uniqueCategories.length > 0" class="min-h-[40vh]" data-reveal>
-        <AccordionWithCheckboxes
-          v-for="cat in uniqueCategories"
-          :key="cat"
-          :id="cat.toLowerCase()"
-          :title="cat"
-          :description="`${cat} for ${year}.`"
-          :items="getSectionItems(cat)"
-          :getCheckboxState="getCheckbox"
-          :setCheckboxState="setCheckbox"
-        />
-      </section>
-
-      <PostOpSection
-        :year="year"
-        :notes="yearData.notes"
-        :recap="yearData.recap"
-      />
-    </div>
-
-    <div v-else class="text-center py-24">
-      <p class="text-2xl font-bold text-strong mb-4">No data for {{ year }}</p>
-      <router-link to="/archives" class="text-accent hover:underline">
-        ← Back to Archives
+  <div>
+    <nav class="year-nav" aria-label="Year">
+      <router-link to="/archives" class="year-nav-link">
+        <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M10 3 5 8l5 5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Archives
       </router-link>
+
+      <div class="flex items-center gap-1">
+        <router-link
+          v-if="prevYear"
+          :to="yearLink(prevYear)"
+          class="year-nav-link"
+          :aria-label="`Previous year, ${prevYear}`"
+        >
+          <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M10 3 5 8l5 5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          {{ prevYear }}
+        </router-link>
+        <router-link
+          v-if="nextYear"
+          :to="yearLink(nextYear)"
+          class="year-nav-link"
+          :aria-label="`Next year, ${nextYear}`"
+        >
+          {{ nextYear }}
+          <svg class="size-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </router-link>
+      </div>
+    </nav>
+
+    <!-- Keyed by year so switching years resets the view and replays nothing stale. -->
+    <YearBoard v-if="yearData" :key="year" :data="yearData" :current="isCurrent" />
+
+    <div v-else class="py-24 text-center">
+      <h1 class="m-0 text-2xl font-bold text-strong">
+        {{ Number.isFinite(year) ? `Nothing tracked for ${year}` : 'That isn’t a year in the record' }}
+      </h1>
+      <p class="mt-3 text-soft">
+        The record runs from {{ trackedYears[0] }} to {{ trackedYears[trackedYears.length - 1] }}.
+      </p>
     </div>
-  </main>
+  </div>
 </template>
+
+<style scoped>
+@reference "../style.css";
+
+.year-nav {
+  @apply mb-6 flex items-center justify-between gap-4;
+}
+
+.year-nav-link {
+  @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 text-sm font-medium text-soft;
+  @apply no-underline transition-colors duration-150 hover:bg-surface-alt hover:text-strong;
+}
+.year-nav-link:hover {
+  text-decoration: none;
+}
+</style>

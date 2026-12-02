@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { useThemeStore } from '../../stores/theme';
 
 const theme = useThemeStore();
+const route = useRoute();
+/** Year pages are reached from Archives, so Archives stays marked there. */
+const inArchives = computed(() => route.path.startsWith('/year/'));
 </script>
 
 <template>
@@ -20,7 +25,7 @@ const theme = useThemeStore();
         <router-link to="/current" class="nav-link" active-class="nav-link--active">
           Current Year
         </router-link>
-        <router-link to="/archives" class="nav-link" active-class="nav-link--active">
+        <router-link to="/archives" class="nav-link" active-class="nav-link--active" :class="{ 'nav-link--active': inArchives }">
           Archives
         </router-link>
         <router-link to="/history" class="nav-link" active-class="nav-link--active">

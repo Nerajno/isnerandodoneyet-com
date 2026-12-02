@@ -9,10 +9,18 @@ const props = defineProps<{
   goal: ProgressItem;
   /** This goal's items in the data file's (chronological) order. */
   items: TimelineUpdate[];
+  /** In the current year open slots are still to fill; in past years they were missed. */
+  current?: boolean;
 }>();
 
 const headingId = computed(() => `goal-${props.goal.category.toLowerCase()}`);
-const standing = computed(() => goalStanding(props.goal));
+const standing = computed(() => {
+  const s = goalStanding(props.goal);
+  // A finished year can't have slots "to go": it ended short.
+  return !props.current && s.state === 'behind'
+    ? { ...s, label: `${props.goal.total - props.goal.completed} short` }
+    : s;
+});
 
 /** Newest first; `slot` is the item's 1-based place in the tally. */
 const cards = computed(() =>
@@ -109,8 +117,16 @@ const hiddenOnMobile = computed(() => Math.max(cards.value.length - MOBILE_PREVI
     </button>
 
     <p v-if="openSlots > 0" class="goal-open">
-      {{ openSlots }} open {{ openSlots === 1 ? 'slot' : 'slots' }}. The next shipped
-      {{ goal.title.toLowerCase().replace(/s$/, '') }} lands here.
+      <template v-if="current">
+        {{ openSlots }} open {{ openSlots === 1 ? 'slot' : 'slots' }}. The next shipped
+        {{ goal.title.toLowerCase().replace(/s$/, '') }} lands here.
+      </template>
+      <template v-else-if="goal.completed === 0">
+        No {{ goal.title.toLowerCase() }} shipped this year; the goal was {{ goal.total }}.
+      </template>
+      <template v-else>
+        Finished {{ openSlots }} short of the goal of {{ goal.total }}.
+      </template>
     </p>
   </section>
 </template>
