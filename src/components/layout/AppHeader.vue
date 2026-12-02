@@ -54,22 +54,22 @@ const theme = useThemeStore();
 </template>
 
 <style scoped>
-@reference "tailwindcss";
+@reference "../../style.css";
 
 /* ── Header shell ─────────────────────────────────────── */
 .app-header {
   @apply sticky top-0 z-10;
-  @apply bg-white/80 dark:bg-slate-900/80;
+  @apply bg-surface/80;
   @apply backdrop-blur-md;
-  @apply border-b border-gray-100 dark:border-slate-700;
+  @apply border-b border-surface;
   @apply shadow-sm;
 }
 
 /* ── Logo ─────────────────────────────────────────────── */
 .logo {
   @apply text-lg font-bold tracking-tight;
-  @apply text-slate-800 dark:text-white;
-  @apply hover:text-blue-600 dark:hover:text-blue-400;
+  @apply text-strong;
+  @apply hover:text-accent;
   @apply transition-colors;
   @apply min-w-0 flex-shrink-0;
   text-decoration: none;
@@ -86,23 +86,23 @@ const theme = useThemeStore();
 
 .nav-link {
   @apply text-sm font-medium;
-  @apply text-slate-700 dark:text-slate-300;
-  @apply hover:text-blue-600 dark:hover:text-blue-400;
+  @apply text-body;
+  @apply hover:text-accent;
   @apply transition-colors duration-150;
   @apply py-1 border-b-2 border-transparent;
   text-decoration: none;
 }
 
 .nav-link--active {
-  @apply text-blue-600 dark:text-blue-400;
+  @apply text-accent;
 }
 
 /* ── Theme toggle ─────────────────────────────────────── */
 .theme-toggle {
   /* min 44×44px touch target */
   @apply flex items-center justify-center w-11 h-11 rounded-full;
-  @apply text-gray-600 dark:text-gray-300;
-  @apply hover:bg-gray-100 dark:hover:bg-slate-700;
+  @apply text-soft;
+  @apply hover:bg-surface-alt;
   @apply transition-colors;
   background-color: transparent;
   border: none;

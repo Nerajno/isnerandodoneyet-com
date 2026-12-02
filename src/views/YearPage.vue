@@ -40,24 +40,24 @@ const uniqueCategories = computed(() =>
       <div class="flex items-center gap-4 mb-4">
         <button
           @click="router.back()"
-          class="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+          class="text-sm text-accent hover:underline"
           aria-label="Go back"
         >
           ← Back
         </button>
       </div>
 
-      <h1 class="text-4xl font-bold text-center mb-4 text-gray-900 dark:text-white font-heading">
+      <h1 class="text-4xl font-bold text-center mb-4 text-strong font-heading">
         {{ year }}
       </h1>
 
       <div class="text-center mb-12" aria-live="polite" aria-atomic="true">
-        <span class="text-6xl font-bold text-gray-900 dark:text-white">{{ totalProgressPercentage }}%</span>
-        <p class="text-lg text-gray-500 dark:text-gray-400 mt-1">complete</p>
+        <span class="text-6xl font-bold text-strong">{{ totalProgressPercentage }}%</span>
+        <p class="text-lg text-soft mt-1">complete</p>
       </div>
 
       <section class="mb-16" aria-labelledby="goals-heading" data-reveal>
-        <h2 id="goals-heading" class="text-3xl font-semibold text-center mb-8 text-gray-900 dark:text-white font-heading">
+        <h2 id="goals-heading" class="text-3xl font-semibold text-center mb-8 text-strong font-heading">
           {{ year }} Goals Progress
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -90,8 +90,8 @@ const uniqueCategories = computed(() =>
     </div>
 
     <div v-else class="text-center py-24">
-      <p class="text-2xl font-bold text-gray-900 dark:text-white mb-4">No data for {{ year }}</p>
-      <router-link to="/archives" class="text-blue-600 dark:text-blue-400 hover:underline">
+      <p class="text-2xl font-bold text-strong mb-4">No data for {{ year }}</p>
+      <router-link to="/archives" class="text-accent hover:underline">
         ← Back to Archives
       </router-link>
     </div>

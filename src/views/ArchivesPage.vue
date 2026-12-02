@@ -16,10 +16,10 @@ function progressFor(year: number) {
 
 <template>
   <main id="main-content" tabindex="-1" aria-label="Archives" class="outline-none">
-    <h1 class="text-4xl font-bold text-center mb-4 text-gray-900 dark:text-white font-heading">
+    <h1 class="text-4xl font-bold text-center mb-4 text-strong font-heading">
       Archives
     </h1>
-    <p class="text-center text-gray-600 dark:text-gray-400 mb-12">
+    <p class="text-center text-soft mb-12">
       A look back at progress across the years.
     </p>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -27,18 +27,18 @@ function progressFor(year: number) {
         v-for="yearData in years"
         :key="yearData.year"
         :to="`/year/${yearData.year}`"
-        class="block p-6 rounded-xl bg-white dark:bg-slate-800 shadow hover:shadow-md transition-shadow border border-gray-100 dark:border-slate-700"
+        class="block p-6 rounded-xl bg-surface-card shadow hover:shadow-md transition-shadow border border-surface"
       >
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ yearData.year }}</h2>
-        <p v-if="progressFor(yearData.year) > 0" class="text-5xl font-bold text-blue-600 dark:text-blue-400 mb-4">
+        <h2 class="text-2xl font-bold text-strong mb-2">{{ yearData.year }}</h2>
+        <p v-if="progressFor(yearData.year) > 0" class="text-5xl font-bold text-accent mb-4">
           {{ progressFor(yearData.year) }}%
         </p>
-        <p v-else class="text-sm text-gray-400 dark:text-gray-500 italic mb-4">In progress</p>
+        <p v-else class="text-sm text-muted italic mb-4">In progress</p>
         <ul class="space-y-1">
           <li
             v-for="item in yearData.items"
             :key="item.category"
-            class="text-sm text-gray-600 dark:text-gray-400"
+            class="text-sm text-soft"
           >
             {{ item.category }}: {{ item.completed }}/{{ item.total }}
           </li>

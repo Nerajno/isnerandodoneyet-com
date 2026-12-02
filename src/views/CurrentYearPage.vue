@@ -41,7 +41,7 @@ function getSectionItems(category: string) {
     class="outline-none"
   >
     <h1
-      class="text-4xl font-bold text-center mb-4 text-gray-900 dark:text-white font-heading"
+      class="text-4xl font-bold text-center mb-4 text-strong font-heading"
     >
       Is Nerando Done Yet?
     </h1>
@@ -52,14 +52,14 @@ function getSectionItems(category: string) {
       aria-live="polite"
       aria-atomic="true"
     >
-      <span class="text-6xl font-bold text-gray-900 dark:text-white">{{ totalProgressPercentage }}%</span>
-      <p class="text-lg text-gray-500 dark:text-gray-400 mt-1">complete</p>
+      <span class="text-6xl font-bold text-strong">{{ totalProgressPercentage }}%</span>
+      <p class="text-lg text-soft mt-1">complete</p>
     </div>
 
     <section class="mb-16 min-h-[70vh]" aria-labelledby="goals-heading" data-reveal>
       <h2
         id="goals-heading"
-        class="text-3xl font-semibold text-center mb-8 text-gray-900 dark:text-white font-heading"
+        class="text-3xl font-semibold text-center mb-8 text-strong font-heading"
       >
         {{ currentYear }} Goals Progress
       </h2>

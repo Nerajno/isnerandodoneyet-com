@@ -217,8 +217,8 @@ const stats = computed<Stat[]>(() => [
 
 /* Shared focus-visible treatment — WCAG 2.4.7 / 2.4.13. */
 const focusRing =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ' +
-  'focus-visible:ring-offset-2 dark:focus-visible:ring-blue-400 dark:focus-visible:ring-offset-slate-900';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ' +
+  'focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
 </script>
 
 <template>
@@ -229,16 +229,16 @@ const focusRing =
   <main id="main-content" tabindex="-1" aria-label="History" class="outline-none">
 
     <!-- SECTION: Hero -->
-    <section class="relative overflow-hidden flex items-center justify-center text-center py-28 mb-12 min-h-[50vh] bg-gray-900 dark:bg-slate-950">
-      <div class="absolute inset-0 bg-gradient-to-br from-blue-950/60 via-gray-900 to-gray-950" aria-hidden="true"></div>
+    <section class="relative overflow-hidden flex items-center justify-center text-center py-28 mb-12 min-h-[50vh] dark bg-surface">
+      <div class="absolute inset-0 bg-gradient-to-br from-accent-2-soft via-surface to-surface" aria-hidden="true"></div>
       <div class="relative z-10 max-w-3xl mx-auto px-6">
-        <span class="text-xs font-semibold uppercase tracking-widest text-blue-300 mb-4 block">
+        <span class="text-xs font-semibold uppercase tracking-widest text-accent-2 mb-4 block">
           {{ firstYear }} – Present
         </span>
-        <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight font-heading">
+        <h1 class="text-5xl md:text-6xl font-bold text-strong mb-6 leading-tight font-heading">
           The History of IsNerandoDoneYet
         </h1>
-        <p class="text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
+        <p class="text-xl text-soft max-w-2xl mx-auto leading-relaxed">
           A public accountability tracker for developers — tracking Talks, Projects, and Articles
           since {{ firstYear }}, across {{ toWord(boilerplateCount) }} tech stacks,
           {{ toWord(boilerplateCount) }} boilerplates, and {{ toWord(yearsActive) }} years of
@@ -252,13 +252,13 @@ const focusRing =
 
       <!-- SECTION: Origin Story -->
       <section class="mb-16" aria-labelledby="origin-heading" data-reveal>
-        <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">Origin Story</span>
-        <h2 id="origin-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-6 font-heading">
+        <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">Origin Story</span>
+        <h2 id="origin-heading" class="text-3xl font-bold text-strong mb-6 font-heading">
           It started with a simple question.
         </h2>
         <!-- `prose` removed: it is a no-op without @tailwindcss/typography and
              fights these explicit colour utilities when the plugin IS present. -->
-        <div class="max-w-none space-y-4 text-gray-600 dark:text-gray-300 leading-relaxed">
+        <div class="max-w-none space-y-4 text-soft leading-relaxed">
           <p>
             Private goals are easy to abandon. When only you know the target, you can quietly
             move it — redefine "done," extend the deadline, or just stop counting. The tracker
@@ -281,41 +281,41 @@ const focusRing =
         </div>
       </section>
 
-      <hr class="border-gray-200 dark:border-slate-700 mb-16" />
+      <hr class="border-surface mb-16" />
 
       <!-- SECTION: Timeline of Implementations -->
       <section class="mb-16" aria-labelledby="timeline-heading" data-reveal>
-        <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">Year by Year</span>
-        <h2 id="timeline-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-10 font-heading">
+        <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">Year by Year</span>
+        <h2 id="timeline-heading" class="text-3xl font-bold text-strong mb-10 font-heading">
           Timeline of Implementations
         </h2>
 
         <!-- `reversed` keeps the list semantics honest: newest year first. -->
-        <ol reversed class="relative border-l-2 border-gray-200 dark:border-slate-700 space-y-12 pl-8">
+        <ol reversed class="relative border-l-2 border-surface space-y-12 pl-8">
           <li v-for="entry in timelineNewestFirst" :key="entry.year" class="relative">
             <!-- Year dot: duplicates the visible year label below, so hide it from AT. -->
             <span
-              class="absolute -left-[2.6rem] top-1 flex items-center justify-center w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold ring-4 ring-white dark:ring-slate-950"
+              class="absolute -left-[2.6rem] top-1 flex items-center justify-center w-8 h-8 rounded-full bg-accent text-surface text-xs font-bold ring-4 ring-surface"
               aria-hidden="true"
             >
               {{ String(entry.year).slice(2) }}
             </span>
 
             <!-- Year label -->
-            <p class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-1">{{ entry.year }}</p>
+            <p class="text-xs font-semibold uppercase tracking-widest text-accent mb-1">{{ entry.year }}</p>
 
             <!-- Title -->
-            <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">{{ entry.title }}</h3>
+            <h3 class="text-xl font-bold text-strong mb-2">{{ entry.title }}</h3>
 
             <!-- Description -->
-            <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-4">{{ entry.description }}</p>
+            <p class="text-soft leading-relaxed mb-4">{{ entry.description }}</p>
 
             <!-- Highlights -->
             <ul class="flex flex-wrap gap-2 mb-6">
               <li
                 v-for="h in entry.highlights"
                 :key="h"
-                class="text-xs px-3 py-1 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-slate-700"
+                class="text-xs px-3 py-1 rounded-full bg-surface-alt text-soft border border-surface"
               >
                 {{ h }}
               </li>
@@ -328,10 +328,10 @@ const focusRing =
               <img :src="entry.screenshot" :alt="`The ${entry.year} tracker — ${entry.title}`" class="w-full aspect-video rounded-xl object-cover" />
             -->
             <div
-              class="w-full aspect-video bg-gray-100 dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 flex items-center justify-center"
+              class="w-full aspect-video bg-surface-alt rounded-xl border border-surface flex items-center justify-center"
               aria-hidden="true"
             >
-              <span class="text-sm text-gray-500 dark:text-gray-400 font-mono">
+              <span class="text-sm text-soft font-mono">
                 [PLACEHOLDER — Screenshot {{ entry.year }}: {{ entry.title }}]
               </span>
             </div>
@@ -339,15 +339,15 @@ const focusRing =
         </ol>
       </section>
 
-      <hr class="border-gray-200 dark:border-slate-700 mb-16" />
+      <hr class="border-surface mb-16" />
 
       <!-- SECTION: Previous Implementations Gallery -->
       <section class="mb-16" aria-labelledby="implementations-heading" data-reveal>
-        <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">Versions</span>
-        <h2 id="implementations-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-4 font-heading">
+        <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">Versions</span>
+        <h2 id="implementations-heading" class="text-3xl font-bold text-strong mb-4 font-heading">
           Previous Implementations
         </h2>
-        <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-10 max-w-2xl">
+        <p class="text-soft leading-relaxed mb-10 max-w-2xl">
           The tracker has taken {{ toWord(boilerplateCount) }} distinct forms, both open source and
           documented for anyone who wants to run the same system — plus the live site running today.
         </p>
@@ -356,14 +356,14 @@ const focusRing =
           <li
             v-for="impl in implementations"
             :key="impl.version"
-            class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col"
+            class="bg-surface-card rounded-2xl border border-surface shadow-sm overflow-hidden flex flex-col"
           >
             <!-- Screenshot placeholder — decorative until the real asset exists. -->
             <div
-              class="w-full aspect-video bg-gray-100 dark:bg-slate-700 flex items-center justify-center"
+              class="w-full aspect-video bg-surface-alt flex items-center justify-center"
               aria-hidden="true"
             >
-              <span class="text-xs text-gray-500 dark:text-gray-300 font-mono px-4 text-center">
+              <span class="text-xs text-soft font-mono px-4 text-center">
                 [PLACEHOLDER — {{ impl.name }}]
               </span>
             </div>
@@ -371,13 +371,13 @@ const focusRing =
             <!-- Card body -->
             <div class="p-6 flex flex-col flex-1">
               <div class="flex items-center gap-2 mb-3">
-                <span class="text-xs font-bold uppercase tracking-widest bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-gray-200 px-2 py-0.5 rounded-full">
+                <span class="text-xs font-bold uppercase tracking-widest bg-surface-alt text-body px-2 py-0.5 rounded-full">
                   {{ impl.version }}
                 </span>
-                <span class="text-xs text-gray-600 dark:text-gray-300">{{ impl.label }}</span>
+                <span class="text-xs text-soft">{{ impl.label }}</span>
               </div>
-              <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">{{ impl.name }}</h3>
-              <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-6 flex-1">{{ impl.description }}</p>
+              <h3 class="text-lg font-bold text-strong mb-2">{{ impl.name }}</h3>
+              <p class="text-sm text-soft leading-relaxed mb-6 flex-1">{{ impl.description }}</p>
 
               <!--
                 Internal hrefs render as <router-link> so /current is a client-side
@@ -389,9 +389,9 @@ const focusRing =
                   ? { href: impl.href, target: '_blank', rel: 'noopener noreferrer' }
                   : { to: impl.href }"
                 :class="[
-                  'inline-flex items-center justify-center px-4 py-2.5 border-2 border-gray-900 dark:border-white',
-                  'text-gray-900 dark:text-white text-sm font-semibold rounded-xl transition-colors',
-                  'hover:bg-gray-900 hover:text-white dark:hover:bg-white dark:hover:text-gray-900',
+                  'inline-flex items-center justify-center px-4 py-2.5 border-2 border-strong',
+                  'text-strong text-sm font-semibold rounded-xl transition-colors',
+                  'hover:bg-strong hover:text-surface',
                   focusRing,
                 ]"
               >
@@ -403,12 +403,12 @@ const focusRing =
         </ul>
       </section>
 
-      <hr class="border-gray-200 dark:border-slate-700 mb-16" />
+      <hr class="border-surface mb-16" />
 
       <!-- SECTION: Key Outcomes & Stats -->
       <section class="mb-16" aria-labelledby="stats-heading" data-reveal>
-        <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">By the Numbers</span>
-        <h2 id="stats-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-10 font-heading">
+        <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">By the Numbers</span>
+        <h2 id="stats-heading" class="text-3xl font-bold text-strong mb-10 font-heading">
           Key Outcomes
         </h2>
 
@@ -416,26 +416,26 @@ const focusRing =
           <div
             v-for="stat in stats"
             :key="stat.label"
-            class="bg-white dark:bg-slate-800 rounded-xl p-6 text-center border border-gray-100 dark:border-slate-700 shadow-sm"
+            class="bg-surface-card rounded-xl p-6 text-center border border-surface shadow-sm"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-blue-600 dark:text-blue-400 mx-auto mb-2" aria-hidden="true" focusable="false">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-accent mx-auto mb-2" aria-hidden="true" focusable="false">
               <path stroke-linecap="round" stroke-linejoin="round" :d="stat.icon" />
             </svg>
-            <dt class="text-sm text-gray-600 dark:text-gray-300 mb-1">{{ stat.label }}</dt>
-            <dd class="text-4xl font-black text-blue-600 dark:text-blue-400">{{ stat.value }}</dd>
+            <dt class="text-sm text-soft mb-1">{{ stat.label }}</dt>
+            <dd class="text-4xl font-black text-accent">{{ stat.value }}</dd>
           </div>
         </dl>
       </section>
 
-      <hr class="border-gray-200 dark:border-slate-700 mb-16" />
+      <hr class="border-surface mb-16" />
 
       <!-- SECTION: Recommendations / What's Next -->
       <section class="mb-16" aria-labelledby="recommendations-heading" data-reveal>
-        <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">Looking Forward</span>
-        <h2 id="recommendations-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-4 font-heading">
+        <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">Looking Forward</span>
+        <h2 id="recommendations-heading" class="text-3xl font-bold text-strong mb-4 font-heading">
           What the history recommends.
         </h2>
-        <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-10 max-w-2xl">
+        <p class="text-soft leading-relaxed mb-10 max-w-2xl">
           {{ toWord(yearsActive).replace(/^\w/, (c) => c.toUpperCase()) }} years of data surfaces
           patterns. These are the {{ toWord(recommendations.length) }} things the record says to do next.
         </p>
@@ -444,18 +444,18 @@ const focusRing =
           <li
             v-for="(rec, i) in recommendations"
             :key="rec.title"
-            class="flex items-start gap-5 bg-white dark:bg-slate-800 rounded-xl p-6 border border-gray-100 dark:border-slate-700 shadow-sm"
+            class="flex items-start gap-5 bg-surface-card rounded-xl p-6 border border-surface shadow-sm"
           >
             <!-- Decorative numeral: the <ol> already conveys order to AT. -->
             <span
-              class="text-2xl font-black text-blue-200 dark:text-blue-900 flex-shrink-0 leading-none mt-0.5"
+              class="text-2xl font-black text-accent-2 flex-shrink-0 leading-none mt-0.5"
               aria-hidden="true"
             >
               {{ String(i + 1).padStart(2, '0') }}
             </span>
             <div>
-              <p class="font-semibold text-gray-900 dark:text-white mb-1">{{ rec.title }}</p>
-              <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">{{ rec.body }}</p>
+              <p class="font-semibold text-strong mb-1">{{ rec.title }}</p>
+              <p class="text-sm text-soft leading-relaxed">{{ rec.body }}</p>
             </div>
           </li>
         </ol>
@@ -465,8 +465,8 @@ const focusRing =
           <router-link
             to="/current"
             :class="[
-              'inline-flex items-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-700',
-              'text-white font-semibold rounded-xl transition-colors shadow',
+              'inline-flex items-center gap-2 px-8 py-4 bg-accent hover:bg-accent-hover',
+              'text-surface font-semibold rounded-xl transition-colors shadow',
               focusRing,
             ]"
           >

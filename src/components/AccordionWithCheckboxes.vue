@@ -22,17 +22,17 @@ function onToggle() {
 
 <template>
     <section class="w-[70vw] mx-auto my-16" :aria-labelledby="`${id}-heading`">
-        <h2 :id="`${id}-heading`" class="text-2xl font-bold mb-2 text-gray-900 dark:text-white flex items-center">
+        <h2 :id="`${id}-heading`" class="text-2xl font-bold mb-2 text-strong flex items-center">
             <span>{{ title }}</span>
         </h2>
-        <p v-if="description" class="mb-4 text-gray-600 dark:text-gray-400">{{ description }}</p>
+        <p v-if="description" class="mb-4 text-soft">{{ description }}</p>
         <details
-            class="mb-2 bg-white dark:bg-gray-800 rounded shadow-sm border border-gray-200 dark:border-gray-700"
+            class="mb-2 bg-surface-card rounded shadow-sm border border-surface"
             @toggle="onToggle"
             :id="`${id}-accordion`"
         >
             <summary
-                class="cursor-pointer px-4 py-3 font-semibold flex items-center justify-between focus-visible:outline-2 focus-visible:outline-blue-500 rounded text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-gray-750"
+                class="cursor-pointer px-4 py-3 font-semibold flex items-center justify-between focus-visible:outline-2 focus-visible:outline-accent rounded text-strong hover:bg-surface-alt"
                 :aria-controls="`${id}-content`" tabindex="0">
                 <span>Show {{ title }}</span>
                 <svg :class="['h-4 w-4 ml-2 transition-transform', open ? 'rotate-180' : '']" fill="none"
@@ -42,7 +42,7 @@ function onToggle() {
             </summary>
             <div :id="`${id}-content`" class="px-4 pb-4 space-y-2" role="list">
                 <label v-for="(item, idx) in items" :key="idx"
-                    class="flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-50 dark:hover:bg-gray-750 cursor-pointer text-gray-700 dark:text-gray-300">
+                    class="flex items-center gap-3 px-3 py-2 rounded hover:bg-surface-alt cursor-pointer text-body">
                     <input type="checkbox" class="accent-blue-500 size-4"
                         :checked="getCheckboxState(idx.toString())"
                         @change="setCheckboxState(idx.toString(), ($event.target as HTMLInputElement).checked); emit('change', item, ($event.target as HTMLInputElement).checked)"
@@ -50,7 +50,7 @@ function onToggle() {
                     <span>
                         <template v-if="item.link && item.link.url">
                             <a :href="item.link.url" target="_blank" rel="noopener noreferrer"
-                                class="text-blue-600 dark:text-blue-400 hover:underline">
+                                class="text-accent hover:underline">
                                 {{ item.link.text || item.text || `Item ${idx + 1}` }}
                             </a>
                         </template>
@@ -59,7 +59,7 @@ function onToggle() {
                         </template>
                     </span>
                 </label>
-                <p v-if="items.length === 0" class="text-sm text-gray-400 dark:text-gray-500 italic px-3">
+                <p v-if="items.length === 0" class="text-sm text-muted italic px-3">
                     No {{ title.toLowerCase() }} added yet.
                 </p>
             </div>
