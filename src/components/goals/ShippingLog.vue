@@ -105,7 +105,7 @@ const filters = computed(() => [
               </svg>
               <span class="sr-only">(opens in a new tab)</span>
             </a>
-            <span v-else>{{ entry.title }}</span>
+            <span v-else>{{ entry.title }} <span class="log-nosource">no source</span></span>
             <span v-if="entry.event" class="log-event">{{ entry.event }}</span>
             </span>
             <span class="log-host">{{ sourceHost(entry.item) }}</span>
@@ -188,6 +188,9 @@ const filters = computed(() => [
 }
 .log-link:hover {
   @apply text-accent;
+}
+.log-nosource {
+  @apply ml-1 rounded-sm border border-surface-strong px-1 text-[0.65rem] font-bold tracking-wide text-soft uppercase;
 }
 .log-event {
   @apply text-xs font-normal text-soft;

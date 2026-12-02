@@ -197,7 +197,7 @@ const whyPoints: { title: string; body: string }[] = [
       </div>
 
       <!-- Recommendations teaser -->
-      <div class="bg-surface-alt rounded-2xl p-8 border border-surface border-l-4 border-l-accent">
+      <div class="bg-surface-alt rounded-2xl p-8 border border-surface">
         <p class="text-xs font-semibold uppercase tracking-widest text-accent mb-3">What the history shows</p>
         <ul class="space-y-3 mb-6">
           <li class="flex items-start gap-3 text-sm text-body">

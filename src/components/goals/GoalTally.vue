@@ -33,7 +33,6 @@ const slots = computed(() =>
   <div
     class="tally"
     :class="{ 'has-active': active != null, 'is-animated': animate }"
-    :style="{ '--cols': Math.min(total, 10) }"
     aria-hidden="true"
   >
     <span
@@ -53,8 +52,9 @@ const slots = computed(() =>
 <style scoped>
 .tally {
   display: grid;
-  /* One row per goal: a goal of 5 is five slots wide, overflow wraps below. */
-  grid-template-columns: repeat(var(--cols, 10), minmax(0, 1fr));
+  /* Always ten tracks, so one slot is the same size in every column:
+     a goal of 5 fills half a row; overflow past ten wraps below. */
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: 4px;
 }
 

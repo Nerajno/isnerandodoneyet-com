@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { YearlyData } from '../../types';
-import { goalStanding } from '../../utils/goals';
+import { byDate, goalStanding } from '../../utils/goals';
 import GoalColumn from './GoalColumn.vue';
 import ShippingLog from './ShippingLog.vue';
 import PostOpSection from '../PostOpSection.vue';
@@ -18,7 +18,8 @@ const router = useRouter();
 
 const goals = computed(() => props.data.items);
 const updates = computed(() => props.data.updates);
-const itemsFor = (category: string) => updates.value.filter((u) => u.category === category);
+/** Oldest first, so slot numbers, "latest" and newest-first order all follow real dates. */
+const itemsFor = (category: string) => byDate(updates.value.filter((u) => u.category === category));
 
 const standings = computed(() => goals.value.map((g) => ({ goal: g, ...goalStanding(g) })));
 const shipped = computed(() => goals.value.reduce((sum, g) => sum + g.completed, 0));

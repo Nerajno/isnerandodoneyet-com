@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { ProgressItem, TimelineUpdate } from '../../types';
-import { goalStanding, parseUpdateDate, shortDate, sourceHost, splitTitle } from '../../utils/goals';
+import { goalStanding, longDate, parseUpdateDate, sourceHost, splitTitle } from '../../utils/goals';
 import GoalTally from './GoalTally.vue';
 import GoalStatus from './GoalStatus.vue';
 
@@ -34,7 +34,7 @@ const cards = computed(() =>
         pastGoal: i + 1 > props.goal.total,
         title,
         event,
-        when: parsed.day ? `${shortDate(parsed)}, ${parsed.year}` : `${shortDate(parsed)} ${parsed.year}`,
+        when: longDate(parsed),
         host: sourceHost(item),
       };
     })
@@ -93,6 +93,7 @@ const hiddenOnMobile = computed(() => Math.max(cards.value.length - MOBILE_PREVI
             </template>
           </span>
           <span class="goal-row-meta">
+            <span v-if="!card.item.link?.url" class="goal-row-nosource">no source</span>
             <span v-if="card.event">{{ card.event }} ·</span>
             <span>{{ card.when }}</span>
             <span v-if="!card.event && card.host">· {{ card.host }}</span>
@@ -116,7 +117,7 @@ const hiddenOnMobile = computed(() => Math.max(cards.value.length - MOBILE_PREVI
       {{ expanded ? 'Show fewer' : `Show all ${cards.length} ${goal.title.toLowerCase()}` }}
     </button>
 
-    <p v-if="openSlots > 0" class="goal-open">
+    <p v-if="openSlots > 0" class="goal-open" :class="{ 'goal-open--closed': !current }">
       <template v-if="current">
         {{ openSlots }} open {{ openSlots === 1 ? 'slot' : 'slots' }}. The next shipped
         {{ goal.title.toLowerCase().replace(/s$/, '') }} lands here.
@@ -194,7 +195,17 @@ a.goal-row:focus-visible {
   @apply transition-colors duration-150 hover:bg-surface;
 }
 
+/* Dashed = still open (current year). A past year's shortfall is closed: solid hairline. */
 .goal-open {
   @apply m-3 rounded-lg border border-dashed border-surface-strong px-4 py-4 text-center text-xs text-soft;
+  text-wrap: balance;
+}
+.goal-open--closed {
+  @apply border-solid border-surface;
+}
+
+/* An item with no link doesn't meet the "proof by link" rule: say so on the row. */
+.goal-row-nosource {
+  @apply rounded-sm border border-surface-strong px-1 text-[0.65rem] font-bold tracking-wide text-soft uppercase;
 }
 </style>

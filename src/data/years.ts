@@ -666,13 +666,13 @@ export const initialYears: YearlyData[] = [
   {
     year: 2022,
     items: [
-      { total: 10, completed: 12, title: 'Talks', category: 'Talks' },
+      { total: 10, completed: 11, title: 'Talks', category: 'Talks' },
       { total: 10, completed: 2, title: 'Projects', category: 'Projects' },
       { total: 10, completed: 2, title: 'Articles', category: 'Articles' },
       { total: 5, completed: 1, title: 'Media', category: 'Media' },
     ],
     updates: [
-      // TALKS - 12 completed
+      // TALKS - 11 completed
       {
         date: 'April 1, 2022',
         text: 'Created a list of talks on',
@@ -720,12 +720,6 @@ export const initialYears: YearlyData[] = [
           url: 'https://www.prairiedevcon.com/',
           text: 'Prairie Dev Con',
         },
-      },
-      {
-        date: 'September 11-17, 2022',
-        text: 'Spoke at MagnoliaJS and AtlDevCon 2022',
-        category: 'Talks',
-        year: 2022,
       },
       {
         date: 'September 2022',
