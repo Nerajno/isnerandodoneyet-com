@@ -12,9 +12,11 @@ const props = defineProps<{
   completed: number;
   /** 1-based slot to light up (the item being hovered or focused). */
   active?: number | null;
+  /** Small, static rendition for summary rows (Archives). */
+  compact?: boolean;
 }>();
 
-const animate = !hasPlayed;
+const animate = !hasPlayed && !props.compact;
 onMounted(() => {
   hasPlayed = true;
 });
@@ -32,7 +34,7 @@ const slots = computed(() =>
   <!-- Decorative: the count and status text carry the same information. -->
   <div
     class="tally"
-    :class="{ 'has-active': active != null, 'is-animated': animate }"
+    :class="{ 'has-active': active != null, 'is-animated': animate, 'is-compact': compact }"
     aria-hidden="true"
   >
     <span
@@ -76,6 +78,14 @@ const slots = computed(() =>
   inset: 0;
   transform-origin: bottom;
   transform: scaleY(0);
+}
+
+.is-compact {
+  gap: 2px;
+}
+.is-compact .tally-slot {
+  height: 0.5rem;
+  border-radius: 1px;
 }
 
 .tally-slot.is-filled {
