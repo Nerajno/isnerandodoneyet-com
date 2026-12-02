@@ -142,6 +142,7 @@ async function onTabKey(e: KeyboardEvent) {
       :year="data.year"
       :notes="data.notes"
       :recap="data.recap"
+      :current="current"
     />
   </div>
 </template>
