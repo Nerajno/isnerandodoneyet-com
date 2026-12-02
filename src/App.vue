@@ -10,7 +10,8 @@ theme.init();
 <template>
   <div class="min-h-screen" style="background-color: var(--bg);">
     <app-header />
-    <main class="w-full max-w-7xl mx-auto px-4 py-8">
+    <!-- isolate: page z-indexes stay inside main, so nothing can paint over the header -->
+    <main class="isolate w-full max-w-7xl mx-auto px-4 py-8">
       <router-view />
     </main>
     <app-footer />
