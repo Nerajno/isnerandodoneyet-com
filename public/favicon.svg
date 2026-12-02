@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- IsNerandoDoneYet: four of the board's tally slots, three filled, one still open.
+       Colours are the dialects "build" surface: Workshop Orange and its border token. -->
+  <style>
+    .fill { fill: #AA3606; }
+    .open { fill: none; stroke: #8A7B74; }
+    @media (prefers-color-scheme: dark) {
+      .fill { fill: #FF7B4F; }
+      .open { stroke: #A8968E; }
+    }
+  </style>
+  <rect class="fill" x="2" y="2" width="13" height="13" rx="2.5" />
+  <rect class="fill" x="17" y="2" width="13" height="13" rx="2.5" />
+  <rect class="fill" x="2" y="17" width="13" height="13" rx="2.5" />
+  <rect class="open" x="18" y="18" width="11" height="11" rx="2" stroke-width="2" />
+</svg>
