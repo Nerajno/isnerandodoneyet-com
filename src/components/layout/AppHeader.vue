@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useThemeStore } from '../../stores/theme';
 
@@ -7,20 +7,87 @@ const theme = useThemeStore();
 const route = useRoute();
 /** Year pages are reached from Archives, so Archives stays marked there. */
 const inArchives = computed(() => route.path.startsWith('/year/'));
+
+// ── Phones: the link row tucks away while scrolling down ──────────────
+// Below md the header is fixed over a spacer of its full height, so only the
+// header's own height changes: the page underneath never shifts.
+const headerEl = ref<HTMLElement | null>(null);
+const fullHeight = ref(0);
+const tucked = ref(false);
+const focusInside = ref(false);
+const linksTucked = computed(() => tucked.value && !focusInside.value);
+
+let lastY = 0;
+let frame = 0;
+let resizeObserver: ResizeObserver | undefined;
+const phone = window.matchMedia('(max-width: 767.98px)');
+
+function onScroll() {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    const y = window.scrollY;
+    if (!phone.matches || y < fullHeight.value) tucked.value = false;
+    else if (y > lastY + 4) tucked.value = true;
+    else if (y < lastY - 4) tucked.value = false;
+    lastY = y;
+  });
+}
+
+/** The spacer holds the header's expanded height (its bar's height plus the border). */
+function measure() {
+  const bar = headerEl.value?.querySelector<HTMLElement>('.header-bar');
+  if (bar) fullHeight.value = bar.offsetHeight + 1;
+}
+
+onMounted(() => {
+  measure();
+  lastY = window.scrollY;
+  window.addEventListener('scroll', onScroll, { passive: true });
+  const bar = headerEl.value?.querySelector('.header-bar');
+  if (bar) {
+    resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(bar);
+  }
+  phone.addEventListener('change', onScroll);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll);
+  phone.removeEventListener('change', onScroll);
+  resizeObserver?.disconnect();
+  cancelAnimationFrame(frame);
+});
 </script>
 
 <template>
-  <header class="app-header">
+  <!-- Phones only: holds the fixed header's full height in the flow. -->
+  <div class="header-spacer" :style="{ height: `${fullHeight}px` }" aria-hidden="true"></div>
+
+  <header
+    ref="headerEl"
+    class="app-header"
+    :class="{ 'is-tucked': linksTucked }"
+    @focusin="focusInside = true"
+    @focusout="focusInside = false"
+  >
     <!-- One nav for every width: a second row under the logo on phones,
          inline between logo and controls from md up. -->
     <div class="header-bar">
-
-      <!-- Logo -->
-      <router-link to="/" class="logo">IsNerandoDoneYet</router-link>
+      <router-link to="/" class="logo">
+        <!-- The site's mark: four tally slots, three filled, one still open. -->
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="2" width="13" height="13" rx="2.5" fill="currentColor" />
+          <rect x="17" y="2" width="13" height="13" rx="2.5" fill="currentColor" />
+          <rect x="2" y="17" width="13" height="13" rx="2.5" fill="currentColor" />
+          <rect x="18" y="18" width="11" height="11" rx="2" fill="none" stroke="var(--border-strong)" stroke-width="2" />
+        </svg>
+        IsNerandoDoneYet
+      </router-link>
 
       <nav class="main-nav" aria-label="Main navigation">
         <router-link to="/" class="nav-link" active-class="nav-link--active" exact-active-class="nav-link--active">
-          About
+          Home
         </router-link>
         <router-link to="/current" class="nav-link" active-class="nav-link--active">
           Current Year
@@ -33,7 +100,6 @@ const inArchives = computed(() => route.path.startsWith('/year/'));
         </router-link>
       </nav>
 
-      <!-- Right-side controls -->
       <div class="header-controls">
         <button
           type="button"
@@ -52,7 +118,6 @@ const inArchives = computed(() => route.path.startsWith('/year/'));
           </svg>
         </button>
       </div>
-
     </div>
   </header>
 </template>
@@ -61,35 +126,50 @@ const inArchives = computed(() => route.path.startsWith('/year/'));
 @reference "../../style.css";
 
 /* ── Header shell ─────────────────────────────────────── */
+/* Solid surface + hairline: the links never sit over a ghost of the page.
+   Phones: fixed (a spacer holds its height); md and up: sticky as before. */
 .app-header {
-  @apply sticky top-0 z-10;
-  @apply bg-surface/80 backdrop-blur-md;
-  @apply border-b border-surface;
+  @apply fixed inset-x-0 top-0 z-10 overflow-hidden border-b border-surface bg-surface;
+  @apply md:sticky;
+  max-height: 200px;
+  transition: max-height var(--transition-normal) ease-out;
+}
+/* Tucked (phones, scrolling down): only the logo row stays. */
+.app-header.is-tucked {
+  max-height: 45px;
+}
+
+.header-spacer {
+  @apply md:hidden;
 }
 
 /* Phones: logo + controls on row one, nav on row two.
-   md and up: logo · nav · controls on one row. */
+   md and up: logo · nav · controls on one row. Side padding matches the page (App.vue px-4). */
 .header-bar {
-  @apply mx-auto flex max-w-7xl flex-wrap items-center px-4 sm:px-6;
+  @apply mx-auto flex max-w-7xl flex-wrap items-center px-4;
   @apply md:h-16 md:flex-nowrap md:justify-between;
 }
 
 /* ── Logo ─────────────────────────────────────────────── */
 .logo {
-  @apply order-1 py-2 text-lg font-bold tracking-tight text-strong md:py-0;
+  @apply order-1 inline-flex min-h-[44px] items-center gap-2 text-lg font-bold tracking-tight text-strong;
   @apply transition-colors hover:text-accent;
   @apply min-w-0 shrink-0;
   text-decoration: none;
 }
+.logo-mark {
+  @apply size-[18px] shrink-0 text-accent;
+}
 
 /* ── Nav ──────────────────────────────────────────────── */
 .main-nav {
-  @apply order-3 flex w-full items-center gap-5 overflow-x-auto;
-  @apply md:order-2 md:w-auto md:gap-8 md:overflow-visible;
+  @apply order-3 flex w-full items-center justify-between gap-x-2;
+  @apply md:order-2 md:w-auto md:justify-start md:gap-8;
 }
 
 .nav-link {
-  @apply text-sm font-medium whitespace-nowrap text-body;
+  /* Body size; one step down only on very narrow phones so the four links keep clear gaps. */
+  @apply text-base font-medium whitespace-nowrap text-body max-[359px]:text-sm;
   @apply transition-colors duration-150 hover:text-accent;
   /* 44px tall touch target on phones; the bottom border marks the active page */
   @apply flex min-h-[44px] items-center border-b-2 border-transparent md:min-h-0 md:py-1;
@@ -117,4 +197,9 @@ const inArchives = computed(() => route.path.startsWith('/year/'));
   box-shadow: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .app-header {
+    transition: none;
+  }
+}
 </style>
