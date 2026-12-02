@@ -166,3 +166,21 @@ export function listYears(years: number[]): string {
   if (years.length <= 1) return years.join('');
   return `${years.slice(0, -1).join(', ')} and ${years[years.length - 1]}`;
 }
+
+/**
+ * Whole days left in `year` after today (Dec 31 → 0). Uses calendar dates in
+ * UTC so daylight-saving shifts and leap years never skew the count.
+ * Returns null when `year` isn't the current year.
+ */
+export function daysLeftInYear(year: number, now: Date = new Date()): number | null {
+  if (now.getFullYear() !== year) return null;
+  const today = Date.UTC(year, now.getMonth(), now.getDate());
+  const lastDay = Date.UTC(year, 11, 31);
+  return Math.round((lastDay - today) / 86_400_000);
+}
+
+/** "29 days left", "1 day left", "last day". */
+export function daysLeftLabel(days: number): string {
+  if (days <= 0) return 'last day';
+  return `${days} ${days === 1 ? 'day' : 'days'} left`;
+}

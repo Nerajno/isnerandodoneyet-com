@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { YearlyData } from '../../types';
-import { byDate, goalStanding } from '../../utils/goals';
+import { byDate, daysLeftInYear, daysLeftLabel, goalStanding } from '../../utils/goals';
 import GoalColumn from './GoalColumn.vue';
 import ShippingLog from './ShippingLog.vue';
 import PostOpSection from '../PostOpSection.vue';
@@ -43,6 +43,9 @@ const summary = computed(() =>
     return { text, state };
   })
 );
+
+/** Time left is a fact about the year in progress only; past years show none. */
+const daysLeft = computed(() => (props.current ? daysLeftInYear(props.data.year) : null));
 
 /** Three goals sit in three columns; four go two-up, then four across on wide screens. */
 const gridClass = computed(() =>
@@ -91,6 +94,9 @@ async function onTabKey(e: KeyboardEvent) {
             ·
             <strong v-if="clause.state === 'behind'" class="font-bold text-strong">{{ clause.text }}</strong>
             <template v-else>{{ clause.text }}</template>
+          </template>
+          <template v-if="daysLeft !== null">
+            · <strong class="font-bold text-strong">{{ daysLeftLabel(daysLeft) }}</strong>
           </template>
         </p>
       </div>
