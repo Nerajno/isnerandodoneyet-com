@@ -6,13 +6,13 @@ export const initialYears: YearlyData[] = [
     year: 2026,
     items: [
       { total: 10, completed: 10, title: 'Talks', category: 'Talks' },
-      { total: 10, completed: 2, title: 'Projects', category: 'Projects' },
+      { total: 10, completed: 4, title: 'Projects', category: 'Projects' },
       { total: 10, completed: 16, title: 'Articles', category: 'Articles' },
       // SPECIAL CONSIDERATION — tracked off-site for now; uncomment to show on the dashboard
       // { total: 5, completed: 0, title: 'Mentorship', category: 'Mentorship' },
       // { total: 5, completed: 0, title: 'Leadership', category: 'Leadership' },
     ],
-    notes: 'Talks goal hit with 10 stages from Devnexus to TechBash, and articles blew past the goal on the back of the 9-part Vue 3 Fundamentals series. Projects remain the gap, with the DevelopingDvlpr rebuild and the Dialects design-token layer shipped so far.',
+    notes: 'Talks goal hit with 10 stages from Devnexus to TechBash, and articles blew past the goal on the back of the 9-part Vue 3 Fundamentals series. Projects remain the gap, with the DevelopingDvlpr rebuild, the Dialects design-token layer, Learnt and the Learning Garden shipped so far.',
     updates: [
       // TALKS - 10 completed
       {
@@ -116,7 +116,17 @@ export const initialYears: YearlyData[] = [
         },
       },
 
-      // PROJECTS - 2 completed
+      // PROJECTS - 4 completed
+      {
+        date: 'October 2026',
+        text: 'Learning Garden - Relaunched notebook of working notes, concept breakdowns and project logs, published in public',
+        category: 'Projects',
+        year: 2026,
+        link: {
+          url: 'https://garden.developingdvlpr.com/',
+          text: 'Learning Garden: notes published in public',
+        },
+      },
       {
         date: 'November 2026',
         text: 'DevelopingDvlpr - 2026 rebuild of the portfolio (Vue 3 series hub, speaking pages, draft previews)',
@@ -135,6 +145,16 @@ export const initialYears: YearlyData[] = [
         link: {
           url: 'https://nerajno.github.io/dvlpr-dialects/',
           text: 'Dialects Style Guide',
+        },
+      },
+      {
+        date: 'November 2026',
+        text: 'Learnt - Archive of past projects (Astro 5 + Tailwind)',
+        category: 'Projects',
+        year: 2026,
+        link: {
+          url: 'https://learnt.developingdvlpr.com/',
+          text: 'Learnt: archive of past projects',
         },
       },
 
