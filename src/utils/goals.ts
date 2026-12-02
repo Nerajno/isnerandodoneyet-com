@@ -97,3 +97,72 @@ export function goalStanding(item: ProgressItem): GoalStanding {
   }
   return { state: 'behind', label: `${item.total - item.completed} to go` };
 }
+
+// ── Year-over-year record (Archives) ─────────────────────────────
+
+export interface YearSummary {
+  year: number;
+  shipped: number;
+  met: number;
+  goals: number;
+}
+
+export function summarizeYear(items: ProgressItem[], year: number): YearSummary {
+  return {
+    year,
+    shipped: items.reduce((sum, g) => sum + g.completed, 0),
+    met: items.filter((g) => goalStanding(g).state !== 'behind').length,
+    goals: items.length,
+  };
+}
+
+export interface RecordFacts {
+  years: number;
+  shipped: number;
+  goals: number;
+  met: number;
+  best: YearSummary;
+  lowest: YearSummary;
+  /** Category -> years the goal was met, for categories met at least once. */
+  metIn: { category: string; years: number[] }[];
+  /** Categories never met, with their best showing. */
+  neverMet: { category: string; best: number; total: number }[];
+}
+
+/** Facts computed from the data, so the record's summary can't drift from it. */
+export function recordFacts(years: { year: number; items: ProgressItem[] }[]): RecordFacts {
+  const summaries = years.map((y) => summarizeYear(y.items, y.year));
+  const byCategory = new Map<string, { metYears: number[]; best: number; total: number }>();
+  for (const { year, items } of years) {
+    for (const g of items) {
+      const entry = byCategory.get(g.title) ?? { metYears: [], best: 0, total: g.total };
+      if (goalStanding(g).state !== 'behind') entry.metYears.push(year);
+      if (g.completed > entry.best) {
+        entry.best = g.completed;
+        entry.total = g.total;
+      }
+      byCategory.set(g.title, entry);
+    }
+  }
+  const categories = [...byCategory.entries()];
+  return {
+    years: summaries.length,
+    shipped: summaries.reduce((sum, s) => sum + s.shipped, 0),
+    goals: summaries.reduce((sum, s) => sum + s.goals, 0),
+    met: summaries.reduce((sum, s) => sum + s.met, 0),
+    best: summaries.reduce((a, b) => (b.shipped > a.shipped ? b : a)),
+    lowest: summaries.reduce((a, b) => (b.shipped < a.shipped ? b : a)),
+    metIn: categories
+      .filter(([, e]) => e.metYears.length > 0)
+      .map(([category, e]) => ({ category, years: [...e.metYears].sort((a, b) => a - b) })),
+    neverMet: categories
+      .filter(([, e]) => e.metYears.length === 0)
+      .map(([category, e]) => ({ category, best: e.best, total: e.total })),
+  };
+}
+
+/** "2022", "2022 and 2026", "2019, 2022 and 2026". */
+export function listYears(years: number[]): string {
+  if (years.length <= 1) return years.join('');
+  return `${years.slice(0, -1).join(', ')} and ${years[years.length - 1]}`;
+}
