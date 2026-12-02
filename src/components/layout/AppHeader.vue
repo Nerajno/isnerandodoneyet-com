@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
 /* Solid surface + hairline: the links never sit over a ghost of the page.
    Phones: fixed (a spacer holds its height); md and up: sticky as before. */
 .app-header {
-  @apply fixed inset-x-0 top-0 z-10 overflow-hidden border-b border-surface bg-surface;
+  @apply fixed inset-x-0 top-0 z-50 overflow-hidden border-b border-surface bg-surface;
   @apply md:sticky;
   max-height: 200px;
   transition: max-height var(--transition-normal) ease-out;
