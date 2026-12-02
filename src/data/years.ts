@@ -5,14 +5,301 @@ export const initialYears: YearlyData[] = [
   {
     year: 2026,
     items: [
-      { total: 10, completed: 0, title: 'Talks', category: 'Talks' },
-      { total: 10, completed: 0, title: 'Projects', category: 'Projects' },
-      { total: 10, completed: 0, title: 'Articles', category: 'Articles' },
+      { total: 10, completed: 10, title: 'Talks', category: 'Talks' },
+      { total: 10, completed: 2, title: 'Projects', category: 'Projects' },
+      { total: 10, completed: 16, title: 'Articles', category: 'Articles' },
       // SPECIAL CONSIDERATION — tracked off-site for now; uncomment to show on the dashboard
       // { total: 5, completed: 0, title: 'Mentorship', category: 'Mentorship' },
       // { total: 5, completed: 0, title: 'Leadership', category: 'Leadership' },
     ],
-    updates: [],
+    notes: 'Talks goal hit with 10 stages from Devnexus to TechBash, and articles blew past the goal on the back of the 9-part Vue 3 Fundamentals series. Projects remain the gap, with the DevelopingDvlpr rebuild and the Dialects design-token layer shipped so far.',
+    updates: [
+      // TALKS - 10 completed
+      {
+        date: 'March 2026',
+        text: "The Engineer's Guide to Socialization: DB Associations as Networking Patterns || Devnexus 2026",
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: "The Engineer's Guide to Socialization || Devnexus 2026",
+        },
+      },
+      {
+        date: 'April 2026',
+        text: 'This is a Technical Talk: Essential People Skills for Developers || Orlando Code Camp 2026',
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'This is a Technical Talk || Orlando Code Camp 2026',
+        },
+      },
+      {
+        date: 'May 2026',
+        text: 'Back to Basics: Essential JavaScript Foundations for Modern Framework Development || Boise Code Camp 2026',
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'Back to Basics || Boise Code Camp 2026',
+        },
+      },
+      {
+        date: 'May 2026',
+        text: 'Beyond SEO: Optimizing Your Web Content for the Age of AI || Atlanta Cloud+AI Conference 2026',
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'Beyond SEO || Atlanta Cloud+AI Conference 2026',
+        },
+      },
+      {
+        date: 'July 2026',
+        text: "Skills to Bills: A User's Guide to Demonstrated Competency || Nebraska.Code() 2026",
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'Skills to Bills || Nebraska.Code() 2026',
+        },
+      },
+      {
+        date: 'August 2026',
+        text: "Skills to Bills: A User's Guide to Demonstrated Competency || Tech Business Community Live 2026",
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'Skills to Bills || Tech Business Community Live 2026',
+        },
+      },
+      {
+        date: 'September 2026',
+        text: 'Beyond SEO: Optimizing Your Web Content for the Age of AI || The Commit Your Code Conference 2026',
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'Beyond SEO || Commit Your Code 2026',
+        },
+      },
+      {
+        date: 'October 2026',
+        text: 'Beyond SEO: Optimizing Your Web Content for the Age of AI || JCON USA @ IBM TechXchange 2026',
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'Beyond SEO || JCON USA 2026',
+        },
+      },
+      {
+        date: 'October 2026',
+        text: 'Back to Basics: Essential JavaScript Foundations for Modern Framework Development || TechBash 2026',
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'Back to Basics || TechBash 2026',
+        },
+      },
+      {
+        date: 'October 2026',
+        text: "Skills to Bills: A User's Guide to Demonstrated Competency || TechBash 2026",
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'Skills to Bills || TechBash 2026',
+        },
+      },
+
+      // PROJECTS - 2 completed
+      {
+        date: 'November 2026',
+        text: 'DevelopingDvlpr - 2026 rebuild of the portfolio (Vue 3 series hub, speaking pages, draft previews)',
+        category: 'Projects',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/',
+          text: 'DevelopingDvlpr Portfolio',
+        },
+      },
+      {
+        date: 'November 12, 2026',
+        text: 'Dialects - Design-token layer behind developingdvlpr.com: one token layer, four dialects (v0.2.0)',
+        category: 'Projects',
+        year: 2026,
+        link: {
+          url: 'https://nerajno.github.io/dvlpr-dialects/',
+          text: 'Dialects Style Guide',
+        },
+      },
+
+      // ARTICLES - 16 completed
+      {
+        date: 'February 25, 2026',
+        text: 'Published: Perfected Imperfection: My 2025 Journey from Junior to Competent~ish Mid-Level Developer',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/eoy-2025',
+          text: 'Perfected Imperfection: My 2025 Journey',
+        },
+      },
+      {
+        date: 'March 9, 2026',
+        text: "Published: Scheming Is Always Good: A Developer's Guide to Networking",
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/scheming-is-always-good-developers-guide-to-networking',
+          text: 'Scheming Is Always Good',
+        },
+      },
+      {
+        date: 'March 18, 2026',
+        text: 'Published: Seeing Vue Clearly: The Basics - Introduction to Vue 3',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/seeing-vue-clearly-the-basics',
+          text: 'Seeing Vue Clearly: The Basics',
+        },
+      },
+      {
+        date: 'March 24, 2026',
+        text: 'Published: Your First Vue 3 App: From Zero to Running in Under 10 Minutes',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/your-first-vue-3-app-from-zero-to-running',
+          text: 'Your First Vue 3 App',
+        },
+      },
+      {
+        date: 'April 8, 2026',
+        text: 'Published: Reactivity in Vue 3 — How Vue Makes Your UI Feel Alive',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/reactivity-in-vue3-how-vue-makes-your-ui-feel-alive',
+          text: 'Reactivity in Vue 3',
+        },
+      },
+      {
+        date: 'April 10, 2026',
+        text: 'Published: People Skills Are Technical Skills (And I Can Prove It)',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/people-skills-are-technical-skills-and-i-can-prove-it',
+          text: 'People Skills Are Technical Skills',
+        },
+      },
+      {
+        date: 'April 15, 2026',
+        text: 'Published: Vue 3 Components: Building Reusable UI Blocks',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/vue3-components-building-reusable-ui-blocks',
+          text: 'Vue 3 Components',
+        },
+      },
+      {
+        date: 'April 22, 2026',
+        text: 'Published: Vue 3 Template Syntax & Directives: Making HTML Do More',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/vue3-template-syntax-and-directives',
+          text: 'Vue 3 Template Syntax & Directives',
+        },
+      },
+      {
+        date: 'April 30, 2026',
+        text: 'Published: Finding Your Route: Mastering Vue Router',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/finding-your-route-mastering-vue-router',
+          text: 'Finding Your Route: Mastering Vue Router',
+        },
+      },
+      {
+        date: 'May 7, 2026',
+        text: "Published: Let's Build Something: A Weather Dashboard in Vue 3",
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/lets-build-something-a-weather-dashboard-in-vue3',
+          text: 'A Weather Dashboard in Vue 3',
+        },
+      },
+      {
+        date: 'May 15, 2026',
+        text: 'Published: Bonus: Build a City Comparison Tool — Every Vue 3 Concept in One Project',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/vue3-fundamentals-vue-bonus-article',
+          text: 'Build a City Comparison Tool',
+        },
+      },
+      {
+        date: 'July 6, 2026',
+        text: "Published: The Developer's Flywheel: Learn, Build, Teach",
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/the-developers-flywheel-learn-build-teach',
+          text: "The Developer's Flywheel",
+        },
+      },
+      {
+        date: 'July 13, 2026',
+        text: 'Published: So....This is your 1st Tech Conference: #SpeakerEdition',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/so-this-is-your-1st-tech-conference-speakeredition',
+          text: '1st Tech Conference: #SpeakerEdition',
+        },
+      },
+      {
+        date: 'August 28, 2026',
+        text: "Published: GEO's Cousins: Making Sense of SEO, AEO, GEO, and LLMO",
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/geo-cousins',
+          text: "GEO's Cousins",
+        },
+      },
+      {
+        date: 'October 13, 2026',
+        text: "Published: Skills to Bills: A User's Guide to Demonstrated Competency",
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/skills-to-bills-demonstrated-competency',
+          text: 'Skills to Bills',
+        },
+      },
+      {
+        date: 'October 29, 2026',
+        text: 'Published: Buttons vs. Links: Choosing the Right Element',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/buttons-vs-links-choosing-the-right-element',
+          text: 'Buttons vs. Links',
+        },
+      },
+    ],
   },
   {
     year: 2025,
