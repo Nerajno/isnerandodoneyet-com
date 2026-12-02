@@ -1,108 +1,148 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { useProgressStore } from "../stores/progress";
-import ProgressCard from "../components/ProgressCard.vue";
-import PostOpSection from "../components/PostOpSection.vue";
-import type { ProgressItemWithId, TimelineUpdate } from "../types";
-import { useLocalStorage } from "../composables/useLocalStorage";
-import AccordionWithCheckboxes from "../components/AccordionWithCheckboxes.vue";
-import { useReveal } from "../composables/useReveal";
+import { computed, nextTick, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useProgressStore } from '../stores/progress';
+import type { TimelineUpdate } from '../types';
+import { goalStanding } from '../utils/goals';
+import GoalColumn from '../components/goals/GoalColumn.vue';
+import ShippingLog from '../components/goals/ShippingLog.vue';
+import PostOpSection from '../components/PostOpSection.vue';
 
-useReveal();
-
+const route = useRoute();
+const router = useRouter();
 const progressStore = useProgressStore();
-const { fetchProgressData, getYearData, calculateOverallProgress } = progressStore;
-const { getCheckbox, setCheckbox } = useLocalStorage();
 
-const progressData = computed<ProgressItemWithId[]>(
-  () => fetchProgressData().categories
+const year = new Date().getFullYear();
+const yearData = computed(() => progressStore.getYearData(year));
+const goals = computed(() => yearData.value?.items ?? []);
+const updates = computed<TimelineUpdate[]>(() => yearData.value?.updates ?? []);
+
+const itemsFor = (category: string) => updates.value.filter((u) => u.category === category);
+
+const behind = computed(() => goals.value.filter((g) => goalStanding(g).state === 'behind'));
+const shipped = computed(() => goals.value.reduce((sum, g) => sum + g.completed, 0));
+
+const verdict = computed(() => (behind.value.length === 0 ? 'done.' : 'not done yet.'));
+
+/** One clause per goal, in plain words: "talks met", "projects 8 short"… */
+const summary = computed(() =>
+  goals.value.map((g) => {
+    const s = goalStanding(g);
+    const name = g.title.toLowerCase();
+    const text =
+      s.state === 'met'
+        ? `${name} met`
+        : s.state === 'past'
+          ? `${name} ${g.completed - g.total} past goal`
+          : `${name} ${g.total - g.completed} short`;
+    return { text, state: s.state };
+  })
 );
 
-const currentYear = new Date().getFullYear();
+// ── Board / Log view, kept in the URL (?view=log) so it can be linked ──
+type View = 'board' | 'log';
+const views: { id: View; label: string }[] = [
+  { id: 'board', label: 'Board' },
+  { id: 'log', label: 'Log' },
+];
+const view = computed<View>(() => (route.query.view === 'log' ? 'log' : 'board'));
+const tabRefs = ref<HTMLButtonElement[]>([]);
 
-const totalProgressPercentage = computed(() =>
-  calculateOverallProgress(currentYear)
-);
+function selectView(next: View) {
+  router.replace({ query: { ...route.query, view: next === 'board' ? undefined : next } });
+}
 
-const yearData = computed(() => getYearData(currentYear));
-
-function getSectionItems(category: string) {
-  return (
-    yearData.value?.updates.filter((u: TimelineUpdate) => u.category === category) || []
-  );
+async function onTabKey(e: KeyboardEvent) {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+  e.preventDefault();
+  const i = views.findIndex((v) => v.id === view.value);
+  const next =
+    e.key === 'Home' ? 0 : e.key === 'End' ? views.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + views.length) % views.length;
+  selectView(views[next].id);
+  await nextTick();
+  tabRefs.value[next]?.focus();
 }
 </script>
 
 <template>
-  <main
-    id="main-content"
-    tabindex="-1"
-    aria-label="Main content"
-    class="outline-none"
-  >
-    <h1
-      class="text-4xl font-bold text-center mb-4 text-strong font-heading"
-    >
-      Is Nerando Done Yet?
-    </h1>
+  <div class="current-year">
+    <header class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div>
+        <h1 class="m-0 text-3xl font-extrabold text-strong md:text-4xl">
+          {{ year }}: {{ verdict }}
+        </h1>
+        <p class="m-0 mt-2 text-sm text-soft">
+          {{ shipped }} shipped
+          <template v-for="clause in summary" :key="clause.text">
+            ·
+            <strong v-if="clause.state === 'behind'" class="font-bold text-strong">{{ clause.text }}</strong>
+            <template v-else>{{ clause.text }}</template>
+          </template>
+        </p>
+      </div>
+
+      <div role="tablist" aria-label="View" class="view-tabs">
+        <button
+          v-for="(v, i) in views"
+          :id="`tab-${v.id}`"
+          :key="v.id"
+          ref="tabRefs"
+          type="button"
+          role="tab"
+          class="view-tab"
+          :aria-selected="view === v.id"
+          :aria-controls="`panel-${v.id}`"
+          :tabindex="view === v.id ? 0 : -1"
+          @click="selectView(v.id)"
+          @keydown="onTabKey"
+        >
+          {{ v.label }}
+          <span class="sr-only">{{ i === 0 ? '(by goal)' : '(by month)' }}</span>
+        </button>
+      </div>
+    </header>
 
     <div
-      id="total-progress"
-      class="text-center mb-12"
-      aria-live="polite"
-      aria-atomic="true"
+      v-if="view === 'board'"
+      id="panel-board"
+      role="tabpanel"
+      aria-labelledby="tab-board"
+      class="grid grid-cols-1 items-start gap-5 md:grid-cols-3"
     >
-      <span class="text-6xl font-bold text-strong">{{ totalProgressPercentage }}%</span>
-      <p class="text-lg text-soft mt-1">complete</p>
+      <GoalColumn
+        v-for="goal in goals"
+        :key="goal.category"
+        :goal="goal"
+        :items="itemsFor(goal.category)"
+      />
     </div>
 
-    <section class="mb-16 min-h-[70vh]" aria-labelledby="goals-heading" data-reveal>
-      <h2
-        id="goals-heading"
-        class="text-3xl font-semibold text-center mb-8 text-strong font-heading"
-      >
-        {{ currentYear }} Goals Progress
-      </h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <progress-card
-          v-for="category in progressData"
-          :key="category.id"
-          :item="category"
-        />
-      </div>
-    </section>
-    <section class="min-h-[70vh]" data-reveal>
-      <!-- New Sections for Projects, Talks, and Articles -->
-      <AccordionWithCheckboxes
-        id="projects"
-        title="Projects"
-        description="A list of projects for the current year."
-        :items="getSectionItems('Projects')"
-        :getCheckboxState="getCheckbox"
-        :setCheckboxState="setCheckbox"
-      />
-      <AccordionWithCheckboxes
-        id="talks"
-        title="Talks"
-        description="Talks and presentations for the current year."
-        :items="getSectionItems('Talks')"
-        :getCheckboxState="getCheckbox"
-        :setCheckboxState="setCheckbox"
-      />
-      <AccordionWithCheckboxes
-        id="articles"
-        title="Articles"
-        description="Articles written or published this year."
-        :items="getSectionItems('Articles')"
-        :getCheckboxState="getCheckbox"
-        :setCheckboxState="setCheckbox"
-      />
-    </section>
+    <div v-else id="panel-log" role="tabpanel" aria-labelledby="tab-log">
+      <ShippingLog :goals="goals" :updates="updates" />
+    </div>
 
     <PostOpSection
-      :year="currentYear"
+      v-if="yearData?.notes || yearData?.recap?.length"
+      :year="year"
       :notes="yearData?.notes"
       :recap="yearData?.recap"
     />
-  </main>
+  </div>
 </template>
+
+<style scoped>
+@reference "../style.css";
+
+.view-tabs {
+  @apply inline-flex rounded-lg border border-surface-strong bg-surface-card p-1;
+}
+
+.view-tab {
+  @apply rounded-md px-4 py-1.5 text-sm font-medium text-soft transition-colors duration-150;
+  @apply hover:text-strong;
+}
+
+.view-tab[aria-selected='true'] {
+  @apply bg-strong text-surface hover:text-surface;
+}
+</style>
