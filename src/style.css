@@ -1,12 +1,53 @@
 @import "tailwindcss";
 
+/* Design source of truth: @nerajno/dialects (surface "build", set in index.html).
+   fonts.css must come before tokens.css. utilities.css is skipped: the
+   Tailwind v4 wiring below gives the same class names plus variants. */
+@import "@nerajno/dialects/fonts.css";
+@import "@nerajno/dialects/tokens.css";
+
 /* dark: utilities follow the theme toggle's .dark class, not the OS setting */
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-display: 'Outfit Variable', 'Inter Variable', system-ui, sans-serif;
-  --font-body: 'Inter Variable', system-ui, -apple-system, sans-serif;
+/* ── Dialect tokens → Tailwind v4 ──────────────────────────────
+   Mirrors @nerajno/dialects/tailwind-preset.cjs (Tailwind v3 only).
+   `inline` makes utilities reference the dialect variables directly,
+   so they follow surface and light/dark changes at runtime.
+   Fonts, radius and shadows need no mapping: tokens.css sets
+   --font-sans/--font-mono/--font-display, --radius-* and --shadow-*
+   unlayered, which overrides Tailwind's layered defaults. */
+@theme inline {
+  --color-surface: var(--bg);
+  --color-surface-alt: var(--bg-alt);
+  --color-surface-card: var(--bg-card);
+  --color-surface-strong: var(--border-strong);
+  --color-elevated: var(--bg-elevated);
+  --color-strong: var(--text-strong);
+  --color-body: var(--text-body);
+  --color-soft: var(--text-soft);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
+  --color-accent-2-soft: var(--accent-2-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-on-success: var(--on-success);
+  --color-on-warning: var(--on-warning);
+  --color-on-danger: var(--on-danger);
+  --color-on-info: var(--on-info);
+  --shadow-card: var(--shadow-md);
+  --shadow-card-lg: var(--shadow-lg);
 }
+
+/* Preset parity: border-surface* use the border tokens, not the background */
+@utility border-surface { border-color: var(--border); }
+@utility border-surface-strong { border-color: var(--border-strong); }
+@utility font-body { font-family: var(--font-body); }
+@utility font-heading { font-family: var(--font-heading); }
 
 /* ── Scroll-reveal motion ────────────────────────────────────── */
 @keyframes reveal-up {

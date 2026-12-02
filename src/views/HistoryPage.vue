@@ -235,7 +235,7 @@ const focusRing =
         <span class="text-xs font-semibold uppercase tracking-widest text-blue-300 mb-4 block">
           {{ firstYear }} – Present
         </span>
-        <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight font-display">
+        <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight font-heading">
           The History of IsNerandoDoneYet
         </h1>
         <p class="text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
@@ -253,7 +253,7 @@ const focusRing =
       <!-- SECTION: Origin Story -->
       <section class="mb-16" aria-labelledby="origin-heading" data-reveal>
         <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">Origin Story</span>
-        <h2 id="origin-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-6 font-display">
+        <h2 id="origin-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-6 font-heading">
           It started with a simple question.
         </h2>
         <!-- `prose` removed: it is a no-op without @tailwindcss/typography and
@@ -286,7 +286,7 @@ const focusRing =
       <!-- SECTION: Timeline of Implementations -->
       <section class="mb-16" aria-labelledby="timeline-heading" data-reveal>
         <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">Year by Year</span>
-        <h2 id="timeline-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-10 font-display">
+        <h2 id="timeline-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-10 font-heading">
           Timeline of Implementations
         </h2>
 
@@ -344,7 +344,7 @@ const focusRing =
       <!-- SECTION: Previous Implementations Gallery -->
       <section class="mb-16" aria-labelledby="implementations-heading" data-reveal>
         <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">Versions</span>
-        <h2 id="implementations-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-4 font-display">
+        <h2 id="implementations-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-4 font-heading">
           Previous Implementations
         </h2>
         <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-10 max-w-2xl">
@@ -408,7 +408,7 @@ const focusRing =
       <!-- SECTION: Key Outcomes & Stats -->
       <section class="mb-16" aria-labelledby="stats-heading" data-reveal>
         <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">By the Numbers</span>
-        <h2 id="stats-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-10 font-display">
+        <h2 id="stats-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-10 font-heading">
           Key Outcomes
         </h2>
 
@@ -432,7 +432,7 @@ const focusRing =
       <!-- SECTION: Recommendations / What's Next -->
       <section class="mb-16" aria-labelledby="recommendations-heading" data-reveal>
         <span class="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-2 block">Looking Forward</span>
-        <h2 id="recommendations-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-4 font-display">
+        <h2 id="recommendations-heading" class="text-3xl font-bold text-gray-900 dark:text-white mb-4 font-heading">
           What the history recommends.
         </h2>
         <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-10 max-w-2xl">

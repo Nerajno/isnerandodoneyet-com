@@ -41,7 +41,7 @@ function getSectionItems(category: string) {
     class="outline-none"
   >
     <h1
-      class="text-4xl font-bold text-center mb-4 text-gray-900 dark:text-white font-display"
+      class="text-4xl font-bold text-center mb-4 text-gray-900 dark:text-white font-heading"
     >
       Is Nerando Done Yet?
     </h1>
@@ -59,7 +59,7 @@ function getSectionItems(category: string) {
     <section class="mb-16 min-h-[70vh]" aria-labelledby="goals-heading" data-reveal>
       <h2
         id="goals-heading"
-        class="text-3xl font-semibold text-center mb-8 text-gray-900 dark:text-white font-display"
+        class="text-3xl font-semibold text-center mb-8 text-gray-900 dark:text-white font-heading"
       >
         {{ currentYear }} Goals Progress
       </h2>
