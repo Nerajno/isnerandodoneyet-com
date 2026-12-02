@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useReveal } from '../composables/useReveal';
+import BuildPrompt from '../components/BuildPrompt.vue';
 
 useReveal();
 
@@ -228,34 +229,31 @@ const whyPoints: { title: string; body: string }[] = [
 
     <!-- Resources & Boilerplate -->
     <section class="mb-16 border-t border-surface pt-16" aria-labelledby="resources-heading" data-reveal>
-      <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">Resources</span>
       <h2 id="resources-heading" class="text-3xl font-bold text-strong mb-4 font-heading">
         Build your own version.
       </h2>
       <p class="text-soft leading-relaxed mb-10 max-w-2xl">
-        This project is open to fork and adapt. Two boilerplates are available depending on your stack —
-        one for developers who want to get started without a build step, and one for teams already
-        working in Vue 3.
+        This project is open to fork and adapt, in three ways: a boilerplate with no build step, a
+        Vue 3 boilerplate, or a prompt that has your AI coding assistant build one around your own goals.
       </p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 
         <!-- Version 1: HTML/CSS/JS -->
         <div class="bg-surface-card rounded-2xl p-8 shadow border border-surface flex flex-col">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="text-xs font-bold uppercase tracking-widest bg-surface-alt text-soft px-3 py-1 rounded-full">Version 1</span>
-            <span class="text-xs text-muted">No build step required</span>
+          <div class="flex flex-col items-start gap-2 mb-3">
+            <h3 class="text-xl font-bold text-strong m-0">HTML · CSS · JavaScript</h3>
+            <span class="text-xs font-bold bg-surface-alt text-soft px-3 py-1 rounded-full whitespace-nowrap">Version 1</span>
           </div>
-          <h3 class="text-xl font-bold text-strong mb-2">HTML · CSS · JavaScript</h3>
           <p class="text-sm text-soft mb-6 leading-relaxed">
-            The simplest entry point. Update your data in a single JS file, deploy anywhere —
+            No build step required: the simplest entry point. Update your data in a single JS file, deploy anywhere —
             GitHub Pages, Netlify, or just open it in a browser.
           </p>
           <ul class="space-y-2 mb-8 text-sm text-soft">
-            <li class="flex items-start gap-2"><span class="text-accent font-bold">→</span> <span><code class="font-mono bg-surface-alt px-1 rounded">data.js</code> — edit your goals here, no config needed</span></li>
-            <li class="flex items-start gap-2"><span class="text-accent font-bold">→</span> <span>CSS custom properties for light/dark mode out of the box</span></li>
-            <li class="flex items-start gap-2"><span class="text-accent font-bold">→</span> <span>localStorage for checkbox state persistence</span></li>
-            <li class="flex items-start gap-2"><span class="text-accent font-bold">→</span> <span>README template covering setup, data updates, and deployment</span></li>
+            <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span><code class="font-mono bg-surface-alt px-1 rounded">data.js</code> — edit your goals here, no config needed</span></li>
+            <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span>CSS custom properties for light/dark mode out of the box</span></li>
+            <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span>localStorage for checkbox state persistence</span></li>
+            <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span>README template covering setup, data updates, and deployment</span></li>
           </ul>
           <a
             href="https://github.com/Nerajno/isnerandodoneyet-boilerplate-html"
@@ -272,20 +270,19 @@ const whyPoints: { title: string; body: string }[] = [
 
         <!-- Version 2: Vue 3 + Tailwind -->
         <div class="bg-surface-card rounded-2xl p-8 shadow border border-surface flex flex-col">
-          <div class="flex items-center gap-3 mb-4">
-            <span class="text-xs font-bold uppercase tracking-widest bg-accent-2-soft text-accent-2 px-3 py-1 rounded-full">Version 2</span>
-            <span class="text-xs text-muted">Recommended for Vue teams</span>
+          <div class="flex flex-col items-start gap-2 mb-3">
+            <h3 class="text-xl font-bold text-strong m-0">Vue 3 · Tailwind CSS</h3>
+            <span class="text-xs font-bold bg-accent-2-soft text-accent-2 px-3 py-1 rounded-full whitespace-nowrap">Version 2</span>
           </div>
-          <h3 class="text-xl font-bold text-strong mb-2">Vue 3 · Tailwind CSS</h3>
           <p class="text-sm text-soft mb-6 leading-relaxed">
-            The full-featured version. Pinia for state, Vue Router, typed data layer, and Tailwind v4 —
+            Recommended for Vue teams: the full-featured version. Pinia for state, Vue Router, typed data layer, and Tailwind v4 —
             structured to scale as your tracker grows.
           </p>
           <ul class="space-y-2 mb-8 text-sm text-soft">
-            <li class="flex items-start gap-2"><span class="text-accent font-bold">→</span> <span>Vite + Vue 3 + TypeScript with interfaces pre-built</span></li>
-            <li class="flex items-start gap-2"><span class="text-accent font-bold">→</span> <span>Pinia store — add years, categories, and updates in one file</span></li>
-            <li class="flex items-start gap-2"><span class="text-accent font-bold">→</span> <span>Dark mode, composables, and router included out of the box</span></li>
-            <li class="flex items-start gap-2"><span class="text-accent font-bold">→</span> <span>README covers forking, adding years, updating the store, and deployment</span></li>
+            <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span>Vite + Vue 3 + TypeScript with interfaces pre-built</span></li>
+            <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span>Pinia store — add years, categories, and updates in one file</span></li>
+            <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span>Dark mode, composables, and router included out of the box</span></li>
+            <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span>README covers forking, adding years, updating the store, and deployment</span></li>
           </ul>
           <a
             href="https://github.com/Nerajno/isnerandodoneyet-boilerplate-vue"
@@ -300,6 +297,20 @@ const whyPoints: { title: string; body: string }[] = [
           </a>
         </div>
 
+      </div>
+
+      <!-- Version 3: start from a prompt -->
+      <div class="mt-8 bg-surface-card rounded-2xl p-8 shadow border border-surface" role="group" aria-labelledby="prompt-version-heading">
+        <div class="flex flex-col items-start gap-2 mb-3">
+          <h3 id="prompt-version-heading" class="text-xl font-bold text-strong m-0">Start from a prompt</h3>
+          <span class="text-xs font-bold bg-surface-alt text-soft px-3 py-1 rounded-full whitespace-nowrap">Version 3</span>
+        </div>
+        <p class="text-sm text-soft mb-8 leading-relaxed max-w-2xl">
+          Any stack, built by your AI assistant. Fill in your name and this year's goals, copy the prompt, and paste it into Claude Code,
+          Cursor or any AI coding assistant. It asks which stack you want, then builds a tracker that
+          follows the same rules as this one: every item linked, every gap visible.
+        </p>
+        <BuildPrompt />
       </div>
     </section>
 
