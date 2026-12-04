@@ -1,12 +1,38 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed } from 'vue';
 import { useReveal } from '../composables/useReveal';
+import { useProgressStore } from '../stores/progress';
+import { recordFacts } from '../utils/goals';
 import BuildPrompt from '../components/BuildPrompt.vue';
 
 useReveal();
 
-const videoFailed = ref(false);
-const videoSrc = '/videos/hero-bg.mp4';
+// Every number on this page comes from src/data/years.ts, so the copy can't drift from the record.
+const progressStore = useProgressStore();
+const facts = computed(() => recordFacts(progressStore.years));
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const yearsWord = computed(() => {
+  const word = NUMBER_WORDS[facts.value.years] ?? String(facts.value.years);
+  return word.charAt(0).toUpperCase() + word.slice(1);
+});
+
+/** The latest tracked year, with its per-category counts. */
+const latest = computed(() => {
+  const year = [...progressStore.years].sort((a, b) => b.year - a.year)[0];
+  const count = (title: string) => year.items.find((g) => g.title === title)?.completed ?? 0;
+  const talks = count('Talks');
+  const articles = count('Articles');
+  const projects = count('Projects');
+  return {
+    year: year.year,
+    inProgress: year.year === new Date().getFullYear(),
+    shipped: talks + articles + projects,
+    talks,
+    articles,
+    projects,
+  };
+});
 
 const whyPoints: { title: string; body: string }[] = [
   {
@@ -27,29 +53,14 @@ const whyPoints: { title: string; body: string }[] = [
 <template>
   <main id="main-content" tabindex="-1" aria-label="About" class="outline-none">
 
-    <!-- Hero with background video -->
+    <!-- Hero -->
     <section class="relative overflow-hidden flex items-center justify-center text-center py-32 mb-12 min-h-[60vh]">
-      <!-- Fallback image — always rendered, video covers it when loaded -->
       <img
         src="https://images.pexels.com/photos/33133723/pexels-photo-33133723.jpeg"
         class="absolute inset-0 w-full h-full object-cover scale-110 blur"
         alt=""
         aria-hidden="true"
       />
-
-      <!-- Background video — hidden via v-show if file fails to load, revealing the image -->
-      <video
-        v-show="!videoFailed"
-        class="absolute inset-0 w-full h-full object-cover scale-110 blur-sm"
-        autoplay
-        muted
-        loop
-        playsinline
-        aria-hidden="true"
-        @error="videoFailed = true"
-      >
-        <source :src="videoSrc" type="video/mp4" @error="videoFailed = true" />
-      </video>
 
       <!-- Dark overlay for readability -->
       <div class="absolute inset-0 bg-black/55" aria-hidden="true"></div>
@@ -170,12 +181,12 @@ const whyPoints: { title: string; body: string }[] = [
     <!-- The History -->
     <section class="mb-16" aria-labelledby="history-heading" data-reveal>
       <h2 id="history-heading" class="text-3xl font-bold text-strong mb-4 font-heading">
-        Seven years of shipping in public.
+        {{ yearsWord }} years of shipping in public.
       </h2>
       <p class="text-soft leading-relaxed mb-8 max-w-2xl">
         What started in 2019 as a single HTML file and a list of goals has grown into a full Vue 3
         application, two open-source boilerplates, and a living record of talks given, projects
-        shipped, and articles published — year over year, without exception.
+        shipped, and articles published — year over year, gaps included.
       </p>
 
       <!-- Snapshot cards -->
@@ -191,9 +202,9 @@ const whyPoints: { title: string; body: string }[] = [
           <p class="text-sm text-soft">Vue 3, Tailwind, and Pinia replaced the static file. The tracker became a product.</p>
         </div>
         <div class="bg-surface-card rounded-xl p-6 shadow-sm border border-surface">
-          <p class="text-2xl font-black text-accent mb-1">2025</p>
-          <p class="font-semibold text-strong mb-1">Best year yet.</p>
-          <p class="text-sm text-soft">8 talks, 9 articles, 2 shipped projects — and two boilerplates released for the community.</p>
+          <p class="text-2xl font-black text-accent mb-1">{{ latest.year }}</p>
+          <p class="font-semibold text-strong mb-1">{{ latest.shipped }} shipped{{ latest.inProgress ? ' so far' : '' }}.</p>
+          <p class="text-sm text-soft">{{ latest.talks }} talks, {{ latest.articles }} articles, {{ latest.projects }} projects.</p>
         </div>
       </div>
 
@@ -203,7 +214,7 @@ const whyPoints: { title: string; body: string }[] = [
         <ul class="space-y-3 mb-6">
           <li class="flex items-start gap-3 text-sm text-body">
             <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-            Public goals outlast private ones — every year that launched publicly was completed.
+            Public goals keep the record honest: {{ facts.met }} of {{ facts.goals }} yearly goals met, and every miss is still on the page.
           </li>
           <li class="flex items-start gap-3 text-sm text-body">
             <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
