@@ -12,7 +12,7 @@ export const initialYears: YearlyData[] = [
       // { total: 5, completed: 0, title: 'Mentorship', category: 'Mentorship' },
       // { total: 5, completed: 0, title: 'Leadership', category: 'Leadership' },
     ],
-    notes: 'Talks goal hit with 10 stages from Devnexus to TechBash, and articles blew past the goal on the back of the 9-part Vue 3 Fundamentals series. Projects remain the gap, with the DevelopingDvlpr rebuild, the Dialects design-token layer, Learnt and the Learning Garden shipped so far.',
+    notes: 'Talks goal hit with 10 stages from Devnexus to TechBash, and articles blew past the goal on the back of the 8-part Vue 3 Fundamentals series. Projects remain the gap, with the DevelopingDvlpr rebuild, the Dialects design-token layer, Learnt and the Learning Garden shipped so far.',
     updates: [
       // TALKS - 10 completed
       {

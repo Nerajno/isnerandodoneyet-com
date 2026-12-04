@@ -278,26 +278,30 @@ const focusRing =
       <section class="mb-16" aria-labelledby="origin-heading" data-reveal>
         <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">Origin Story</span>
         <h2 id="origin-heading" class="text-3xl font-bold text-strong mb-6 font-heading">
-          It started with a simple question.
+          It started with a simple question. How is voluntelling good?
         </h2>
         <!-- `prose` removed: it is a no-op without @tailwindcss/typography and
              fights these explicit colour utilities when the plugin IS present. -->
         <div class="max-w-none space-y-4 text-soft leading-relaxed">
           <p>
-            Private goals are easy to abandon. When only you know the target, you can quietly
+            Private goals are easy to abandon, it's also way more fun when your friends tell you to back up all you talk of doing stuff.  When only you know the target, you can quietly
             move it — redefine "done," extend the deadline, or just stop counting. The tracker
-            started with a simple hypothesis: if the commitments are public, the cost of quitting
-            goes up. A URL anybody can visit is a low-tech forcing function.
+            started with a simple technical hypothesis: if the commitments are public, the cost of quitting
+            goes up. It is also a place to practice getting over the fear of failing in public. A URL anybody can visit is a low-tech forcing function.
           </p>
           <p>
-            Version one was a single HTML file with three columns — Talks, Projects, Articles —
+            Version one was a single HTML file with three columns/divisions — Talks, Projects, Articles —
             and a shared link. No framework, no build step, no database. The accountability came
             from the URL itself. When other developers could see the numbers in real time, the
             numbers started moving.
           </p>
           <p>
-            By 2024 the stack had outgrown a flat file. The rebuild landed on Vue 3, Tailwind CSS,
-            and a typed data layer that could grow with the goals. The philosophy stayed identical.
+            By 2024 the stack had outgrown a flat file and an attempt was made for a rebuild. This rebuild landed on Vue 3, Tailwind CSS,
+            and a typed data layer that could grow with the goals. The philosophy stayed identical. Scope creep became a thing and a lesson learnt.
+          </p>
+          <p>
+            This current version has outgrown the previous stack, that had outgrown a flat file. This rebuild landed on Vue 3, Tailwind CSS,
+            and a typed data layer that could grow with the goals. The philosophy stayed identical, did you do the things you said you would do?
             {{ toWord(boilerplateCount).replace(/^\w/, (c) => c.toUpperCase()) }} boilerplates now
             exist so any developer can fork the system and run their own version — same structure,
             their own commitments.

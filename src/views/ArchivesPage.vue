@@ -108,7 +108,7 @@ const rows = computed(() =>
         </div>
         <div class="fact">
           <dt>Quietest year</dt>
-          <dd>{{ facts.lowest.year }}, {{ facts.lowest.shipped }} shipped</dd>
+          <dd>{{ facts.lowest.year }}, {{ facts.lowest.shipped }} recorded and shipped</dd>
         </div>
         <div v-if="facts.metIn.length" class="fact">
           <dt>Goals met</dt>
