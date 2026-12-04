@@ -1,0 +1,15 @@
+# Netlify build settings, kept in the repo so the dashboard can't drift (#27).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# SPA fallback (#28): every path that isn't a real file loads the app, so deep
+# links like /current or /year/2025 work on a hard load, and unknown paths reach
+# the app's own 404 page. Netlify serves real files first, so assets are unaffected.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
