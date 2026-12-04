@@ -1,25 +1,51 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed } from 'vue';
 import { useReveal } from '../composables/useReveal';
+import { useProgressStore } from '../stores/progress';
+import { recordFacts } from '../utils/goals';
 import BuildPrompt from '../components/BuildPrompt.vue';
 
 useReveal();
 
-const videoFailed = ref(false);
-const videoSrc = '/videos/hero-bg.mp4';
+// Every number on this page comes from src/data/years.ts, so the copy can't drift from the record.
+const progressStore = useProgressStore();
+const facts = computed(() => recordFacts(progressStore.years));
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const yearsWord = computed(() => {
+  const word = NUMBER_WORDS[facts.value.years] ?? String(facts.value.years);
+  return word.charAt(0).toUpperCase() + word.slice(1);
+});
+
+/** The latest tracked year, with its per-category counts. */
+const latest = computed(() => {
+  const year = [...progressStore.years].sort((a, b) => b.year - a.year)[0];
+  const count = (title: string) => year.items.find((g) => g.title === title)?.completed ?? 0;
+  const talks = count('Talks');
+  const articles = count('Articles');
+  const projects = count('Projects');
+  return {
+    year: year.year,
+    inProgress: year.year === new Date().getFullYear(),
+    shipped: talks + articles + projects,
+    talks,
+    articles,
+    projects,
+  };
+});
 
 const whyPoints: { title: string; body: string }[] = [
   {
     title: 'Visibility creates accountability.',
-    body: 'A goal that lives in a private note can be quietly edited. A goal that lives on a public URL cannot.',
+    body: 'A goal that lives in a private note can be quietly edited. A goal that lives on a public URL cannot. I am mostly doing this for me.',
   },
   {
     title: 'Progress shared builds community.',
-    body: 'Sharing the journey — not just the wins — invites collaboration, mentorship, and honest conversation.',
+    body: 'Sharing the journey — not just the wins — invites collaboration, external insights, and honest conversation.',
   },
   {
     title: 'It creates a record worth having.',
-    body: 'Year over year, this tracker becomes a portfolio of output: proof of consistency, not just capability.',
+    body: 'Year over year, this tracker becomes a portfolio of output: proof of consistency, not just capability. Sometimes you just have to keep showing up.',
   },
 ];
 </script>
@@ -27,29 +53,14 @@ const whyPoints: { title: string; body: string }[] = [
 <template>
   <main id="main-content" tabindex="-1" aria-label="About" class="outline-none">
 
-    <!-- Hero with background video -->
+    <!-- Hero -->
     <section class="relative overflow-hidden flex items-center justify-center text-center py-32 mb-12 min-h-[60vh]">
-      <!-- Fallback image — always rendered, video covers it when loaded -->
       <img
         src="https://images.pexels.com/photos/33133723/pexels-photo-33133723.jpeg"
         class="absolute inset-0 w-full h-full object-cover scale-110 blur"
         alt=""
         aria-hidden="true"
       />
-
-      <!-- Background video — hidden via v-show if file fails to load, revealing the image -->
-      <video
-        v-show="!videoFailed"
-        class="absolute inset-0 w-full h-full object-cover scale-110 blur-sm"
-        autoplay
-        muted
-        loop
-        playsinline
-        aria-hidden="true"
-        @error="videoFailed = true"
-      >
-        <source :src="videoSrc" type="video/mp4" @error="videoFailed = true" />
-      </video>
 
       <!-- Dark overlay for readability -->
       <div class="absolute inset-0 bg-black/55" aria-hidden="true"></div>
@@ -60,8 +71,8 @@ const whyPoints: { title: string; body: string }[] = [
           Progress, Made Public.
         </h1>
         <p class="text-xl text-white max-w-2xl mx-auto leading-relaxed drop-shadow mb-8">
-          <strong>IsNerandoDoneYet</strong> is my personal accountability system built as an example for developers
-          who believe that showing your work is just as important as doing it.
+          <strong>IsNerandoDoneYet</strong> is my current personal accountability system built as an example for developers
+          who believe that showing your work is just as important as doing it. This is also what happens when people voluntell you.
         </p>
         <router-link
           to="/current"
@@ -82,11 +93,11 @@ const whyPoints: { title: string; body: string }[] = [
     <section class="mb-16" aria-labelledby="problem-heading" data-reveal>
       <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">The Problem</span>
       <h2 id="problem-heading" class="text-3xl font-bold text-strong mb-4 font-heading">
-        Most goals don't survive February.
+        Most new years goals don't survive February.
       </h2>
       <p class="text-soft leading-relaxed mb-4">
         Developers are exceptionally good at setting goals. The roadmap gets written, the yearly
-        targets get committed to, and then — quietly — they get forgotten. Not from lack of
+        targets get committed to, and then — quietly — they get forgotten… see imposter syndrome and life-ing. Not from lack of
         ambition, but from lack of visibility.
       </p>
       <p class="text-soft leading-relaxed">
@@ -152,16 +163,16 @@ const whyPoints: { title: string; body: string }[] = [
         <div>
           <p class="text-4xl font-black text-accent mb-2">01</p>
           <p class="font-semibold text-lg mb-1">Build in public.</p>
-          <p class="text-sm text-muted">Progress shared is progress protected.</p>
+          <p class="text-sm text-muted">Progress shared is progress protected. It's not supposed to be perfect.</p>
         </div>
         <div>
           <p class="text-4xl font-black text-accent mb-2">02</p>
           <p class="font-semibold text-lg mb-1">Measure what matters.</p>
-          <p class="text-sm text-muted">Track output, not effort. Shipped beats started.</p>
+          <p class="text-sm text-muted">Track output, not effort. Consistent shipping compounds into competency.</p>
         </div>
         <div>
           <p class="text-4xl font-black text-accent mb-2">03</p>
-          <p class="font-semibold text-lg mb-1">Ship. Reflect. Repeat.</p>
+          <p class="font-semibold text-lg mb-1">Ship. Reflect. Sharpen.</p>
           <p class="text-sm text-muted">Each year ends with a review, not a resolution.</p>
         </div>
       </div>
@@ -170,12 +181,12 @@ const whyPoints: { title: string; body: string }[] = [
     <!-- The History -->
     <section class="mb-16" aria-labelledby="history-heading" data-reveal>
       <h2 id="history-heading" class="text-3xl font-bold text-strong mb-4 font-heading">
-        Seven years of shipping in public.
+        {{ yearsWord }} years of shipping in public ~ ish.
       </h2>
       <p class="text-soft leading-relaxed mb-8 max-w-2xl">
-        What started in 2019 as a single HTML file and a list of goals has grown into a full Vue 3
+        What started in 2019 as a single HTML file, a list of goals and a prank has grown into a full Vue 3
         application, two open-source boilerplates, and a living record of talks given, projects
-        shipped, and articles published — year over year, without exception.
+        shipped, and articles published — year over year, gaps included.
       </p>
 
       <!-- Snapshot cards -->
@@ -183,17 +194,17 @@ const whyPoints: { title: string; body: string }[] = [
         <div class="bg-surface-card rounded-xl p-6 shadow-sm border border-surface">
           <p class="text-2xl font-black text-accent mb-1">2019</p>
           <p class="font-semibold text-strong mb-1">The first tracker.</p>
-          <p class="text-sm text-soft">A plain HTML file, three goals, and a public URL. The idea proved itself in year one.</p>
+          <p class="text-sm text-soft">A plain HTML file, three goals, and a public URL (in a then crappy version of Tailwind CSS). The idea proved itself in year one.</p>
         </div>
         <div class="bg-surface-card rounded-xl p-6 shadow-sm border border-surface">
-          <p class="text-2xl font-black text-accent mb-1">2022</p>
+          <p class="text-2xl font-black text-accent mb-1">2023</p>
           <p class="font-semibold text-strong mb-1">The rebuild.</p>
           <p class="text-sm text-soft">Vue 3, Tailwind, and Pinia replaced the static file. The tracker became a product.</p>
         </div>
         <div class="bg-surface-card rounded-xl p-6 shadow-sm border border-surface">
-          <p class="text-2xl font-black text-accent mb-1">2025</p>
-          <p class="font-semibold text-strong mb-1">Best year yet.</p>
-          <p class="text-sm text-soft">8 talks, 9 articles, 2 shipped projects — and two boilerplates released for the community.</p>
+          <p class="text-2xl font-black text-accent mb-1">{{ latest.year }}</p>
+          <p class="font-semibold text-strong mb-1">{{ latest.shipped }} shipped{{ latest.inProgress ? ' so far' : '' }}.</p>
+          <p class="text-sm text-soft">{{ latest.talks }} talks, {{ latest.articles }} articles, {{ latest.projects }} projects.</p>
         </div>
       </div>
 
@@ -203,7 +214,7 @@ const whyPoints: { title: string; body: string }[] = [
         <ul class="space-y-3 mb-6">
           <li class="flex items-start gap-3 text-sm text-body">
             <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-            Public goals outlast private ones — every year that launched publicly was completed.
+            Public goals keep the record honest: {{ facts.met }} of {{ facts.goals }} yearly goals met, and every miss is still on the page.
           </li>
           <li class="flex items-start gap-3 text-sm text-body">
             <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
@@ -211,11 +222,11 @@ const whyPoints: { title: string; body: string }[] = [
           </li>
           <li class="flex items-start gap-3 text-sm text-body">
             <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-            Projects are the hardest category — scope discipline is the unlock for 2026.
+            Projects are the hardest category — scope and MVP discipline is the unlock for 2026.
           </li>
           <li class="flex items-start gap-3 text-sm text-body">
             <span class="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
-            The tracker itself became a project worth shipping — two boilerplates now let others do the same.
+            The tracker itself became a project worth shipping — two boilerplates and a prompt now let others do the same.
           </li>
         </ul>
         <router-link

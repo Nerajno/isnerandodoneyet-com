@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // HistoryPage.vue — /history
-// Static content page. All [PLACEHOLDER] text is marked for easy find/replace.
-//
-// Counts (stats block, hero copy, section intros) are DERIVED from `timeline`
-// and `implementations` — there are no hand-tallied numbers in the template.
-// Adding a year to `timeline` updates every total on the page.
+// The narrative (titles, stories, highlights) lives here; every count comes
+// from src/data/years.ts via the progress store, so the page can't drift from
+// the record. Screenshot slots stay hidden until real screenshots exist.
 
 import { computed } from 'vue';
 import { useReveal } from '../composables/useReveal';
+import { useProgressStore } from '../stores/progress';
+import { goalStanding } from '../utils/goals';
 
 useReveal();
 
@@ -21,9 +21,9 @@ interface TimelineEntry {
   year: number;
   title: string;
   description: string;
-  /** Source of truth for every total rendered on this page. */
-  counts: YearCounts;
   highlights: string[];
+  /** Title, story and highlights all come from years.ts (the notes and goals), not this file. */
+  fromData?: boolean;
 }
 
 interface ImplementationCard {
@@ -58,7 +58,6 @@ const timeline: TimelineEntry[] = [
     title: 'The First Tracker',
     description:
       'The initiative launched with a plain HTML file, three goal categories, and a public URL. Four articles shipped — the writing habit that would carry every year after.',
-    counts: { talks: 0, projects: 0, articles: 4 },
     highlights: ['4 articles published', 'First public accountability URL', 'Tracker concept proven'],
   },
   {
@@ -66,7 +65,6 @@ const timeline: TimelineEntry[] = [
     title: 'Surviving the Disruption',
     description:
       'The pandemic shut down every in-person conference on the calendar. The tracker stayed alive on one article and a stubborn refusal to declare a gap year. It turned out public commitments are hardest — and most useful — when the external environment gives you every excuse to quit.',
-    counts: { talks: 0, projects: 0, articles: 1 },
     highlights: ['1 article published', 'Conferences cancelled industry-wide', 'Accountability systems prove their value under disruption'],
   },
   {
@@ -74,23 +72,20 @@ const timeline: TimelineEntry[] = [
     title: 'Community Roots',
     description:
       'The tracker went quieter on output but the community footprint grew. A Virtual Coffee lightning talk on leveraging developer community marked the first time the initiative\'s philosophy went on stage.',
-    counts: { talks: 1, projects: 0, articles: 1 },
     highlights: ['1 article published', 'Virtual Coffee lightning talk', 'Community-first approach solidified'],
   },
   {
     year: 2022,
     title: 'The Breakout Year',
     description:
-      'Ten talks completed — a perfect score on the hardest category. MagnoliaJS, Refactr, AtlDevCon, ConnectTech, Prairie Dev Con. The tracker became a proof of concept worth forking.',
-    counts: { talks: 10, projects: 2, articles: 2 },
-    highlights: ['10/10 talks — first perfect year', '2 projects shipped (portfolio + Burble)', '2 articles published', 'First Sessionize & PaperCall profiles live'],
+      'Eleven talks completed — past the goal on the hardest category. MagnoliaJS, Refactr, AtlDevCon, ConnectTech, Prairie Dev Con. The tracker became a proof of concept worth forking.',
+    highlights: ['11/10 talks — first goal met', '2 projects shipped (portfolio + Burble)', '2 articles published', 'First Sessionize & PaperCall profiles live'],
   },
   {
     year: 2023,
     title: 'Writing Volume',
     description:
       '5 articles published — the writing pace accelerated. Conference work pulled toward the "How !To Be Mentored" talk that would become a recurring keynote thread across future years.',
-    counts: { talks: 1, projects: 0, articles: 5 },
     highlights: ['5 articles published', 'ConnectTech talk — Essential People Skills', 'Laid groundwork for the Vue 3 rebuild'],
   },
   {
@@ -98,17 +93,16 @@ const timeline: TimelineEntry[] = [
     title: 'Rebuilding Momentum',
     description:
       'A reset year. The Vue 3 rebuild of the tracker launched publicly. Two talks, two articles, two podcast/media appearances — not the numbers, but the infrastructure was now solid.',
-    counts: { talks: 2, projects: 0, articles: 2 },
     highlights: ['Vue 3 + Tailwind rebuild shipped', 'Orlando Code Camp + ConnectTech talks', 'Virtual Coffee Podcast appearance', 'GEO writing series began'],
   },
   {
     year: 2025,
-    title: 'Best Year Yet',
+    title: 'The Speaking Year',
     description:
       '8 talks across the southeast circuit — DevNexus, 200OK, MagnoliaConf and more. 9 articles including the breakout GEO series. 2 projects shipped: DevelopingDvlpr and IsNerandoDoneYet. Two boilerplates released.',
-    counts: { talks: 8, projects: 2, articles: 9 },
     highlights: ['8/10 talks — strongest conference year', '9/10 articles — GEO series broke out', '2 projects shipped', '2 open-source boilerplates released'],
   },
+  { year: 2026, title: '', description: '', highlights: [], fromData: true },
 ];
 
 const implementations: ImplementationCard[] = [
@@ -183,23 +177,53 @@ const toWord = (n: number): string => NUMBER_WORDS[n] ?? String(n);
 
 const isExternal = (href: string): boolean => /^https?:\/\//.test(href);
 
-/** Display order is newest-first; computed once instead of re-sorting per render. */
-const timelineNewestFirst = computed(() => [...timeline].reverse());
+const progressStore = useProgressStore();
+const currentYear = new Date().getFullYear();
 
-const firstYear = timeline[0]?.year ?? new Date().getFullYear();
+/** One year's counts, read from years.ts. Media and hidden categories don't count here. */
+const countsFor = (year: number): YearCounts => {
+  const items = progressStore.getYearData(year)?.items ?? [];
+  const completed = (title: string) => items.find((g) => g.title === title)?.completed ?? 0;
+  return { talks: completed('Talks'), projects: completed('Projects'), articles: completed('Articles') };
+};
 
-const totals = computed<YearCounts>(() =>
-  timeline.reduce<YearCounts>(
-    (acc, entry) => ({
-      talks: acc.talks + entry.counts.talks,
-      projects: acc.projects + entry.counts.projects,
-      articles: acc.articles + entry.counts.articles,
-    }),
-    { talks: 0, projects: 0, articles: 0 },
-  ),
+const DISCIPLINES = ['Talks', 'Articles', 'Projects'];
+
+/** A data-driven entry: "Two Goals Met" from the goals, the story from the year's notes. */
+const fromData = (entry: TimelineEntry): TimelineEntry => {
+  const yearData = progressStore.getYearData(entry.year);
+  const goals = (yearData?.items ?? []).filter((g) => DISCIPLINES.includes(g.title));
+  const met = goals.filter((g) => goalStanding(g).state !== 'behind').length;
+  const metWord = toWord(met).replace(/^\w/, (c) => c.toUpperCase());
+  return {
+    ...entry,
+    title: `${metWord} Goal${met === 1 ? '' : 's'} Met`,
+    description: yearData?.notes ?? '',
+    highlights: goals.map(
+      (g) => `${g.completed}/${g.total} ${g.title.toLowerCase()} — ${goalStanding(g).label.toLowerCase()}`,
+    ),
+  };
+};
+
+/** Display order is newest-first; only years the record actually tracks. */
+const timelineNewestFirst = computed(() =>
+  timeline
+    .filter((entry) => progressStore.getYearData(entry.year))
+    .map((entry) => (entry.fromData ? fromData(entry) : entry))
+    .reverse(),
 );
 
-const yearsActive = computed(() => new Date().getFullYear() - firstYear + 1);
+const trackedYears = computed(() => progressStore.years.map((y) => y.year).sort((a, b) => a - b));
+const firstYear = computed(() => trackedYears.value[0] ?? currentYear);
+
+const totals = computed<YearCounts>(() =>
+  trackedYears.value.reduce<YearCounts>((acc, year) => {
+    const c = countsFor(year);
+    return { talks: acc.talks + c.talks, projects: acc.projects + c.projects, articles: acc.articles + c.articles };
+  }, { talks: 0, projects: 0, articles: 0 }),
+);
+
+const yearsActive = computed(() => trackedYears.value.length);
 
 /** Forkable versions only — the live production site isn't a boilerplate. */
 const boilerplateCount = computed(() => implementations.filter((i) => !i.isLive).length);
@@ -235,7 +259,7 @@ const focusRing =
         <span class="text-xs font-semibold uppercase tracking-widest text-accent-2 mb-4 block">
           {{ firstYear }} – Present
         </span>
-        <h1 class="text-5xl md:text-6xl font-bold text-strong mb-6 leading-tight font-heading">
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold text-strong mb-6 leading-tight font-heading [overflow-wrap:anywhere]">
           The History of IsNerandoDoneYet
         </h1>
         <p class="text-xl text-soft max-w-2xl mx-auto leading-relaxed">
@@ -254,26 +278,30 @@ const focusRing =
       <section class="mb-16" aria-labelledby="origin-heading" data-reveal>
         <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">Origin Story</span>
         <h2 id="origin-heading" class="text-3xl font-bold text-strong mb-6 font-heading">
-          It started with a simple question.
+          It started with a simple question. How is voluntelling good?
         </h2>
         <!-- `prose` removed: it is a no-op without @tailwindcss/typography and
              fights these explicit colour utilities when the plugin IS present. -->
         <div class="max-w-none space-y-4 text-soft leading-relaxed">
           <p>
-            Private goals are easy to abandon. When only you know the target, you can quietly
+            Private goals are easy to abandon, it's also way more fun when your friends tell you to back up all you talk of doing stuff.  When only you know the target, you can quietly
             move it — redefine "done," extend the deadline, or just stop counting. The tracker
-            started with a simple hypothesis: if the commitments are public, the cost of quitting
-            goes up. A URL anybody can visit is a low-tech forcing function.
+            started with a simple technical hypothesis: if the commitments are public, the cost of quitting
+            goes up. It is also a place to practice getting over the fear of failing in public. A URL anybody can visit is a low-tech forcing function.
           </p>
           <p>
-            Version one was a single HTML file with three columns — Talks, Projects, Articles —
+            Version one was a single HTML file with three columns/divisions — Talks, Projects, Articles —
             and a shared link. No framework, no build step, no database. The accountability came
             from the URL itself. When other developers could see the numbers in real time, the
             numbers started moving.
           </p>
           <p>
-            By 2024 the stack had outgrown a flat file. The rebuild landed on Vue 3, Tailwind CSS,
-            and a typed data layer that could grow with the goals. The philosophy stayed identical.
+            By 2024 the stack had outgrown a flat file and an attempt was made for a rebuild. This rebuild landed on Vue 3, Tailwind CSS,
+            and a typed data layer that could grow with the goals. The philosophy stayed identical. Scope creep became a thing and a lesson learnt.
+          </p>
+          <p>
+            This current version has outgrown the previous stack, that had outgrown a flat file. This rebuild landed on Vue 3, Tailwind CSS,
+            and a typed data layer that could grow with the goals. The philosophy stayed identical, did you do the things you said you would do?
             {{ toWord(boilerplateCount).replace(/^\w/, (c) => c.toUpperCase()) }} boilerplates now
             exist so any developer can fork the system and run their own version — same structure,
             their own commitments.
@@ -321,20 +349,8 @@ const focusRing =
               </li>
             </ul>
 
-            <!--
-              Screenshot placeholder. Hidden from assistive tech: announcing a
-              "screenshot placeholder" image that does not exist is noise.
-              When the real asset lands, swap this block for:
-              <img :src="entry.screenshot" :alt="`The ${entry.year} tracker — ${entry.title}`" class="w-full aspect-video rounded-xl object-cover" />
-            -->
-            <div
-              class="w-full aspect-video bg-surface-alt rounded-xl border border-surface flex items-center justify-center"
-              aria-hidden="true"
-            >
-              <span class="text-sm text-soft font-mono">
-                [PLACEHOLDER — Screenshot {{ entry.year }}: {{ entry.title }}]
-              </span>
-            </div>
+            <!-- Screenshot slot hidden until real screenshots exist (#17). When they land:
+              <img :src="entry.screenshot" :alt="`The ${entry.year} tracker — ${entry.title}`" class="w-full aspect-video rounded-xl object-cover" /> -->
           </li>
         </ol>
       </section>
@@ -358,16 +374,7 @@ const focusRing =
             :key="impl.version"
             class="bg-surface-card rounded-2xl border border-surface shadow-sm overflow-hidden flex flex-col"
           >
-            <!-- Screenshot placeholder — decorative until the real asset exists. -->
-            <div
-              class="w-full aspect-video bg-surface-alt flex items-center justify-center"
-              aria-hidden="true"
-            >
-              <span class="text-xs text-soft font-mono px-4 text-center">
-                [PLACEHOLDER — {{ impl.name }}]
-              </span>
-            </div>
-
+            <!-- Screenshot slot hidden until real screenshots exist (#17). -->
             <!-- Card body -->
             <div class="p-6 flex flex-col flex-1">
               <div class="flex items-center gap-2 mb-3">
