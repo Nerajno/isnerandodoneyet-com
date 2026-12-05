@@ -57,7 +57,7 @@ const whyPoints: { title: string; body: string }[] = [
 </script>
 
 <template>
-  <main id="main-content" tabindex="-1" aria-label="About" class="outline-none">
+  <div>
 
     <!-- Hero -->
     <section class="relative overflow-hidden flex items-center justify-center text-center py-32 mb-12 min-h-[60vh]">
@@ -287,6 +287,7 @@ const whyPoints: { title: string; body: string }[] = [
           </ul>
           <a
             href="https://github.com/Nerajno/isnerandodoneyet-boilerplate-html"
+            aria-label="View on GitHub: HTML boilerplate"
             target="_blank"
             rel="noopener noreferrer"
             class="mt-auto inline-flex items-center justify-center gap-2 px-6 py-3 border-2 border-strong text-strong font-semibold rounded-xl hover:bg-strong hover:text-surface transition-colors"
@@ -316,6 +317,7 @@ const whyPoints: { title: string; body: string }[] = [
           </ul>
           <a
             href="https://github.com/Nerajno/isnerandodoneyet-boilerplate-vue"
+            aria-label="View on GitHub: Vue boilerplate"
             target="_blank"
             rel="noopener noreferrer"
             class="mt-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-accent hover:bg-accent-hover text-surface font-semibold rounded-xl transition-colors shadow"
@@ -361,6 +363,6 @@ const whyPoints: { title: string; body: string }[] = [
     </section>
 
     </div><!-- end max-w-4xl -->
-  </main>
+  </div>
 </template>
 
