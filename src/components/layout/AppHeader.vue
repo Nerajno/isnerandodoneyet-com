@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
 /* ── Logo ─────────────────────────────────────────────── */
 .logo {
   @apply order-1 inline-flex min-h-[44px] items-center gap-2 text-lg font-bold tracking-tight text-strong;
-  @apply transition-colors hover:text-accent;
+  @apply transition-[color] hover:text-accent;
   @apply min-w-0 shrink-0;
   text-decoration: none;
 }
@@ -175,7 +175,7 @@ onBeforeUnmount(() => {
 .nav-link {
   /* Body size; one step down only on very narrow phones so the four links keep clear gaps. */
   @apply text-base font-medium whitespace-nowrap text-body max-[359px]:text-sm;
-  @apply transition-colors duration-150 hover:text-accent;
+  @apply transition-[color] duration-150 hover:text-accent;
   /* 44px tall touch target on phones; the bottom border marks the active page */
   @apply flex min-h-[44px] items-center border-b-2 border-transparent md:min-h-0 md:py-1;
   text-decoration: none;

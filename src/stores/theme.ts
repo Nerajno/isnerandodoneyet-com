@@ -31,10 +31,18 @@ export const useThemeStore = defineStore('theme', () => {
     html.setAttribute('data-theme', theme);
   }
 
+  // Colors fade only for the switch itself: .theme-transition turns on the
+  // transition rules in style.css, then comes off (#53). Reduced motion gets
+  // an instant switch from the same class.
+  let transitionTimer: ReturnType<typeof setTimeout> | undefined;
   function toggle() {
+    const html = document.documentElement;
+    clearTimeout(transitionTimer);
+    html.classList.add('theme-transition');
     isDarkMode.value = !isDarkMode.value;
     apply();
     localStorage.setItem('theme', isDarkMode.value ? 'dark' : 'light');
+    transitionTimer = setTimeout(() => html.classList.remove('theme-transition'), 250);
   }
 
   return { isDarkMode, init, toggle };

@@ -76,6 +76,28 @@
 [data-reveal].revealed:nth-child(5) { animation-delay: 0.2s; }
 [data-reveal].revealed:nth-child(6) { animation-delay: 0.25s; }
 
+/* Theme switch fade (#53): colors animate only while the theme store has
+   .theme-transition on <html> (about 250ms after a toggle), never on load
+   or hover. It also outranks components' own transition-colors for that
+   moment, so everything fades together. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease,
+      fill 200ms ease, stroke 200ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
+}
+
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] {
@@ -107,7 +129,6 @@
 
   /* FOUC guard: hidden until theme-init sets a theme class */
   html:not(.light):not(.dark) { visibility: hidden; }
-  html { transition: background-color 0.2s ease-in-out; }
   html.dark  { color-scheme: dark; }
   html.light { color-scheme: light; }
 
@@ -120,7 +141,6 @@
     min-height: 100dvh;
     background-color: var(--bg);
     color: var(--text-body);
-    transition: background-color 0.3s ease, color 0.3s ease;
   }
 
   #app { width: 100%; margin: 0; padding: 0; }
