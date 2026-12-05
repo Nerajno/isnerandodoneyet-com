@@ -4,6 +4,12 @@ import { useReveal } from '../composables/useReveal';
 import { useProgressStore } from '../stores/progress';
 import { recordFacts } from '../utils/goals';
 import BuildPrompt from '../components/BuildPrompt.vue';
+// Hero background: self-hosted and resized from the Pexels original (5272px, ~1 MB).
+// It sits blurred under a dark overlay, so 1280px is plenty (#51).
+import heroAvif640 from '../assets/hero-640.avif';
+import heroAvif1280 from '../assets/hero-1280.avif';
+import heroWebp640 from '../assets/hero-640.webp';
+import heroWebp1280 from '../assets/hero-1280.webp';
 
 useReveal();
 
@@ -55,12 +61,25 @@ const whyPoints: { title: string; body: string }[] = [
 
     <!-- Hero -->
     <section class="relative overflow-hidden flex items-center justify-center text-center py-32 mb-12 min-h-[60vh]">
-      <img
-        src="https://images.pexels.com/photos/33133723/pexels-photo-33133723.jpeg"
-        class="absolute inset-0 w-full h-full object-cover scale-110 blur"
-        alt=""
-        aria-hidden="true"
-      />
+      <picture>
+        <source
+          type="image/avif"
+          :srcset="`${heroAvif640} 640w, ${heroAvif1280} 1280w`"
+          sizes="(min-width: 1280px) 1216px, 100vw"
+        />
+        <img
+          :src="heroWebp1280"
+          :srcset="`${heroWebp640} 640w, ${heroWebp1280} 1280w`"
+          sizes="(min-width: 1280px) 1216px, 100vw"
+          width="1280"
+          height="719"
+          fetchpriority="high"
+          decoding="async"
+          class="absolute inset-0 w-full h-full object-cover scale-110 blur"
+          alt=""
+          aria-hidden="true"
+        />
+      </picture>
 
       <!-- Dark overlay for readability -->
       <div class="absolute inset-0 bg-black/55" aria-hidden="true"></div>
