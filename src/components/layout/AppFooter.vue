@@ -1,5 +1,5 @@
 <template>
-  <footer class="bottom-0 left-0 right-0 bg-surface/80 backdrop-blur-md py-6 z-10">
+  <footer class="bg-surface/80 backdrop-blur-md py-6">
     <div class="max-w-7xl mx-auto px-4 text-center">
       <p class="text-soft">
         © {{ new Date().getFullYear() }} IsNerandoDoneYet •
