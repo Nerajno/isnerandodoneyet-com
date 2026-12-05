@@ -83,6 +83,7 @@ onBeforeUnmount(() => {
           <rect x="18" y="18" width="11" height="11" rx="2" fill="none" stroke="var(--border-strong)" stroke-width="2" />
         </svg>
         IsNerandoDoneYet
+        <span class="logo-version">v3</span>
       </router-link>
 
       <nav class="main-nav" aria-label="Main navigation">
@@ -159,6 +160,10 @@ onBeforeUnmount(() => {
 }
 .logo-mark {
   @apply size-[18px] shrink-0 text-accent;
+}
+/* Version tag beside the wordmark; stays muted when the wordmark hovers orange. */
+.logo-version {
+  @apply shrink-0 rounded-full bg-surface-alt px-2 py-0.5 font-mono text-xs font-bold tracking-normal text-soft;
 }
 
 /* ── Nav ──────────────────────────────────────────────── */
