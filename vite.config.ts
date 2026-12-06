@@ -6,6 +6,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { initialYears } from './src/data/years'
 import { llmsTxt, sitemapXml } from './src/seo/crawlFiles'
 import { serializeJsonLd, siteGraph } from './src/seo/structuredData'
+import { pageMeta } from './src/seo/pageMeta'
+import { socialTags } from './src/seo/socialMeta'
 
 // Design surface from @nerajno/dialects: portfolio | learn | teach | build
 const DIALECT_SURFACE = 'build'
@@ -48,9 +50,15 @@ function crawlFiles(): Plugin {
   }
   return {
     name: 'crawl-files',
-    // Site-wide JSON-LD (Person + WebSite) in the served HTML, for crawlers that
-    // don't run JS; the router swaps in the full per-page graph (#31).
+    // Site-wide JSON-LD (Person + WebSite) and the social card tags in the
+    // served HTML, for crawlers and scrapers that don't run JS; the router
+    // swaps in the per-page graph (#31) and card text (#21).
     transformIndexHtml: () => [
+      ...socialTags(pageMeta('/', initialYears, new Date().getFullYear())).map(({ attr, key, content }) => ({
+        tag: 'meta',
+        attrs: { [attr]: key, content },
+        injectTo: 'head' as const,
+      })),
       {
         tag: 'script',
         attrs: { type: 'application/ld+json', id: 'structured-data' },
