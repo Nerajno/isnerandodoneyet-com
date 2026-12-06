@@ -3,12 +3,15 @@ import { computed } from 'vue';
 import { useProgressStore } from '../stores/progress';
 import GoalTally from '../components/goals/GoalTally.vue';
 import { goalStanding, listYears, recordFacts, summarizeYear } from '../utils/goals';
+import { recordAnswer } from '../utils/answers';
 
 const progressStore = useProgressStore();
 const currentYear = new Date().getFullYear();
 
 const years = computed(() => [...progressStore.years].sort((a, b) => b.year - a.year));
 const facts = computed(() => recordFacts(years.value));
+/** The record as one quotable sentence (#30): the same text as the page description. */
+const recordSentence = computed(() => recordAnswer(years.value));
 
 /** Every goal that has appeared in any year, in first-seen order: the record's columns. */
 const categories = computed(() => {
@@ -47,6 +50,7 @@ const rows = computed(() =>
         {{ facts.years }} years · {{ facts.shipped }} shipped ·
         <strong class="font-bold text-strong">{{ facts.met }} of {{ facts.goals }} goals met</strong>
       </p>
+      <p class="m-0 mt-1 max-w-prose text-sm text-soft">{{ recordSentence }}</p>
     </header>
 
     <ol class="record" aria-label="Years, newest first">
