@@ -1,5 +1,7 @@
 # Is Nerando Done Yet? – Progress Tracker
 
+[![CI](https://github.com/Nerajno/isnerandodoneyet-com/actions/workflows/ci.yml/badge.svg)](https://github.com/Nerajno/isnerandodoneyet-com/actions/workflows/ci.yml)
+
 A public accountability dashboard for tracking yearly goals — Talks, Projects, and Articles. Built as a learning resource for beginner-to-intermediate developers to study real-world Vue 3 patterns in a production-style app.
 
 > **The philosophy:** Build in public. Measure shipped output, not effort. Reflect annually.
