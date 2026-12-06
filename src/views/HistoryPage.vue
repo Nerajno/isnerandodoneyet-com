@@ -113,7 +113,7 @@ const implementations: ImplementationCard[] = [
     description:
       'The original format. A single HTML file, one JS data object, and a public URL. Three columns — Talks, Projects, Articles — rendered straight from a literal array. No build step, no dependencies, just a browser and a commitment.',
     cta: 'View V1 Boilerplate',
-    href: 'https://github.com/Nerajno/isnerandodoneyet-boilerplate-html',
+    href: 'https://github.com/Nerajno/isnerandodoneyet-html',
   },
   {
     version: 'v2',
@@ -122,7 +122,7 @@ const implementations: ImplementationCard[] = [
     description:
       'The full rebuild, shipped publicly in 2024. The flat-file format had served its purpose but couldn\'t scale to dark mode, typed data, or a component library. Pinia store, Vue Router, and Tailwind v4 — same three-column philosophy, modern infrastructure.',
     cta: 'View V2 Boilerplate',
-    href: 'https://github.com/Nerajno/isnerandodoneyet-boilerplate-vue',
+    href: 'https://github.com/Nerajno/isnerandodoneyet-vue',
   },
   {
     version: 'Live',

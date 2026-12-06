@@ -329,7 +329,7 @@ const whyPoints: { title: string; body: string }[] = [
             <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span>README template covering setup, data updates, and deployment</span></li>
           </ul>
           <a
-            href="https://github.com/Nerajno/isnerandodoneyet-boilerplate-html"
+            href="https://github.com/Nerajno/isnerandodoneyet-html"
             aria-label="View on GitHub: HTML boilerplate"
             target="_blank"
             rel="noopener noreferrer"
@@ -359,7 +359,7 @@ const whyPoints: { title: string; body: string }[] = [
             <li class="flex items-start gap-2"><svg class="mt-[0.3em] size-3.5 shrink-0 text-accent" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round" /></svg> <span>README covers forking, adding years, updating the store, and deployment</span></li>
           </ul>
           <a
-            href="https://github.com/Nerajno/isnerandodoneyet-boilerplate-vue"
+            href="https://github.com/Nerajno/isnerandodoneyet-vue"
             aria-label="View on GitHub: Vue boilerplate"
             target="_blank"
             rel="noopener noreferrer"
