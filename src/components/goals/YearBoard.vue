@@ -3,6 +3,7 @@ import { computed, nextTick, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { YearlyData } from '../../types';
 import { byDate, daysLeftInYear, daysLeftLabel, goalStanding } from '../../utils/goals';
+import { yearAnswer } from '../../utils/answers';
 import GoalColumn from './GoalColumn.vue';
 import ShippingLog from './ShippingLog.vue';
 import PostOpSection from '../PostOpSection.vue';
@@ -43,6 +44,9 @@ const summary = computed(() =>
     return { text, state };
   })
 );
+
+/** The standing as one quotable, dated sentence (#30): the same text as the page description. */
+const answer = computed(() => yearAnswer(props.data, !!props.current));
 
 /** Time left is a fact about the year in progress only; past years show none. */
 const daysLeft = computed(() => (props.current ? daysLeftInYear(props.data.year) : null));
@@ -99,6 +103,7 @@ async function onTabKey(e: KeyboardEvent) {
             · <strong class="font-bold text-strong">{{ daysLeftLabel(daysLeft) }}</strong>
           </template>
         </p>
+        <p class="m-0 mt-1 max-w-prose text-sm text-soft">{{ answer }}</p>
       </div>
 
       <div role="tablist" aria-label="View" class="view-tabs">
