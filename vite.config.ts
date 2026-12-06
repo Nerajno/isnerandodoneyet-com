@@ -5,6 +5,7 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { initialYears } from './src/data/years'
 import { llmsTxt, sitemapXml } from './src/seo/crawlFiles'
+import { serializeJsonLd, siteGraph } from './src/seo/structuredData'
 
 // Design surface from @nerajno/dialects: portfolio | learn | teach | build
 const DIALECT_SURFACE = 'build'
@@ -47,6 +48,16 @@ function crawlFiles(): Plugin {
   }
   return {
     name: 'crawl-files',
+    // Site-wide JSON-LD (Person + WebSite) in the served HTML, for crawlers that
+    // don't run JS; the router swaps in the full per-page graph (#31).
+    transformIndexHtml: () => [
+      {
+        tag: 'script',
+        attrs: { type: 'application/ld+json', id: 'structured-data' },
+        children: serializeJsonLd(siteGraph()),
+        injectTo: 'head',
+      },
+    ],
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const file = files()[(req.url ?? '').split('?')[0].slice(1) as 'sitemap.xml' | 'llms.txt']

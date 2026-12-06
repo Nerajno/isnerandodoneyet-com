@@ -1,7 +1,8 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router';
 import { initialYears } from '../data/years';
 import { pageMeta } from '../seo/pageMeta';
-import { applyMeta } from '../seo/applyMeta';
+import { applyMeta, applyStructuredData } from '../seo/applyMeta';
+import { structuredData } from '../seo/structuredData';
 
 const routes = [
   {
@@ -49,9 +50,11 @@ const router = createRouter({
   },
 });
 
-// Per-page title, description, canonical and robots, from the data (#30).
+// Per-page title, description, canonical and robots (#30) and JSON-LD (#31), from the data.
 router.afterEach((to) => {
-  applyMeta(pageMeta(to.path, initialYears, new Date().getFullYear()));
+  const currentYear = new Date().getFullYear();
+  applyMeta(pageMeta(to.path, initialYears, currentYear));
+  applyStructuredData(structuredData(to.path, initialYears, currentYear)); // #31
 });
 
 export default router;
