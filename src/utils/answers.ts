@@ -46,3 +46,6 @@ export function recordAnswer(years: YearlyData[]): string {
     `${facts.shipped} items shipped and ${facts.met} of ${facts.goals} yearly goals met, each item linked to proof.`
   );
 }
+
+// Deliberate type error to test CI (#35). Never merge.
+export const ciFailureTest: number = "not a number";
