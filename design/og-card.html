@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--
+  Source for public/og-image.png, the 1200×630 social card (#21).
+  Uses the real dialects tokens and fonts (build surface, dark).
+  To regenerate: run `npm run dev`, open /design/og-card.html at a
+  1200×630 viewport, and screenshot the page to public/og-image.png.
+  No live numbers on purpose: the card would go stale with the data.
+-->
+<html lang="en" class="dark" data-surface="build" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1200">
+  <title>IsNerandoDoneYet social card</title>
+  <style>
+    @import "@nerajno/dialects/fonts.css";
+    @import "@nerajno/dialects/tokens.css";
+
+    html, body { margin: 0; font-size: 16px; }
+    body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-strong);
+      font-family: var(--font-mono);
+    }
+    .card {
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      padding: 72px 88px;
+      display: flex;
+      flex-direction: column;
+      border-top: 10px solid var(--accent);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand svg { width: 56px; height: 56px; color: var(--accent); }
+    h1 {
+      margin: auto 0 0;
+      font-size: 92px;
+      line-height: 1.04;
+      font-weight: 700;
+      letter-spacing: -0.035em;
+    }
+    h1 .q { color: var(--accent); }
+    p {
+      margin: 28px 0 0;
+      max-width: 940px;
+      font-size: 32px;
+      line-height: 1.4;
+      color: var(--text-soft);
+    }
+    .url {
+      margin-top: auto;
+      font-size: 28px;
+      font-weight: 500;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <!-- The site's mark: four tally slots, three filled, one still open. -->
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2" y="2" width="13" height="13" rx="2.5" fill="currentColor" />
+        <rect x="17" y="2" width="13" height="13" rx="2.5" fill="currentColor" />
+        <rect x="2" y="17" width="13" height="13" rx="2.5" fill="currentColor" />
+        <rect x="18" y="18" width="11" height="11" rx="2" fill="none" stroke="var(--border-strong)" stroke-width="2" />
+      </svg>
+      IsNerandoDoneYet
+    </div>
+    <h1>Is Nerando done yet<span class="q">?</span></h1>
+    <p>Nerando Johnson's public goals since 2019. Every talk, article and project linked to proof.</p>
+    <div class="url">isnerandodoneyet.com</div>
+  </div>
+</body>
+</html>
