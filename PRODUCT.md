@@ -33,7 +33,7 @@ A live, linked, year-over-year record of real output (talks given, projects ship
 
 ## Brand Commitments
 - Name: IsNerandoDoneYet. The site's question, "Is Nerando done yet?", is the product's voice.
-- Three rules from the About page: Build in public. Measure what matters. Ship. Reflect. Repeat.
+- Three rules from the About page: Build in public. Measure what matters. Ship. Reflect. Sharpen.
 - `@nerajno/dialects` is the design source of truth, using the `build` surface.
 
 ## Evidence on Hand
