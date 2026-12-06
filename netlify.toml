@@ -3,8 +3,7 @@
   command = "npm run build"
   publish = "dist"
 
-[build.environment]
-  NODE_VERSION = "22"
+# Node version: .nvmrc, shared with CI (#35).
 
 # SPA fallback (#28): every path that isn't a real file loads the app, so deep
 # links like /current or /year/2025 work on a hard load, and unknown paths reach
