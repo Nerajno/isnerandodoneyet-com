@@ -1,5 +1,7 @@
-// Writes a PageMeta into <head>: title, description, canonical and robots.
+// Writes a PageMeta into <head>: title, description, canonical and robots,
+// plus the page's JSON-LD (#31).
 import { SITE_URL, type PageMeta } from './pageMeta';
+import { serializeJsonLd } from './structuredData';
 
 function upsert<K extends 'meta' | 'link'>(tag: K, key: string, value: string): HTMLElementTagNameMap[K] {
   const [attr, name] = tag === 'meta' ? ['name', key] : ['rel', key];
@@ -26,4 +28,16 @@ export function applyMeta(meta: PageMeta): void {
 
   if (meta.noindex) upsert('meta', 'robots', 'noindex');
   else remove('meta[name="robots"]');
+}
+
+/** Replaces the JSON-LD block (index.html ships the site-wide one under the same id). */
+export function applyStructuredData(data: Record<string, unknown>): void {
+  let el = document.getElementById('structured-data');
+  if (!el) {
+    el = document.createElement('script');
+    el.id = 'structured-data';
+    el.setAttribute('type', 'application/ld+json');
+    document.head.appendChild(el);
+  }
+  el.textContent = serializeJsonLd(data);
 }
