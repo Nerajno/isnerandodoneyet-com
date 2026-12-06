@@ -142,6 +142,8 @@ Want to track your own goals? Fork this repo and:
 2. Update the site name/branding in `AppHeader.vue` and `index.html`
 3. Deploy to [Netlify](https://netlify.com), [Vercel](https://vercel.com), or [GitHub Pages](https://pages.github.com)
 
+Building something commercial? Read [Licensing](#licensing) first: the design tokens this repo uses are noncommercial.
+
 ## Roadmap
 
 ### Content
@@ -203,5 +205,14 @@ Want to track your own goals? Fork this repo and:
 ## Contributing
 Pull requests are welcome. For major changes, open an issue first to discuss the approach.
 
-## License
-MIT
+## Licensing
+
+**This repo's code is [MIT](LICENSE).** Keep the copyright notice in LICENSE in any copy or fork.
+
+**The design system is licensed separately.** The colors, fonts and tokens come from [`@nerajno/dialects`](https://github.com/Nerajno/dvlpr-dialects), which is licensed [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). A commercial license is available on request through [developingdvlpr.com](https://developingdvlpr.com).
+
+What that means for a fork:
+
+- **Personal, noncommercial tracker** (your own goals, a learning project): fork away, dialects included.
+- **Commercial use** (a company site, a client project, a paid product): either get a commercial license for dialects, or replace it with your own tokens and fonts. dialects is wired in through `package.json`, the imports and tokens in `src/style.css`, the `dialectThemeInit` plugin in `vite.config.ts` (which inlines its theme script), and `src/stores/theme.ts` (which mirrors that script).
+- **Want no license question at all?** The [HTML](https://github.com/Nerajno/isnerandodoneyet-html) and [Vue](https://github.com/Nerajno/isnerandodoneyet-vue) boilerplates are MIT and don't use dialects.
