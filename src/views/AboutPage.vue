@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { useReveal } from '../composables/useReveal';
 import { useProgressStore } from '../stores/progress';
-import { recordFacts } from '../utils/goals';
+import { goalStanding, recordFacts } from '../utils/goals';
+import { yearAnswer } from '../utils/answers';
 import BuildPrompt from '../components/BuildPrompt.vue';
 // Hero background: self-hosted and resized from the Pexels original (5272px, ~1 MB).
 // It sits blurred under a dark overlay, so 1280px is plenty (#51).
@@ -37,6 +38,26 @@ const latest = computed(() => {
     talks,
     articles,
     projects,
+  };
+});
+
+// Straight answers (#30): question-shaped headings with short, quotable answers,
+// all from the data. Shown only while a year is in progress.
+const thisYear = new Date().getFullYear();
+const currentData = computed(() => progressStore.getYearData(thisYear));
+const answers = computed(() => {
+  const data = currentData.value;
+  if (!data || !data.items.length) return null;
+  const done = data.items.every((g) => goalStanding(g).state !== 'behind');
+  const targets = data.items.map((g) => `${g.total} ${g.title.toLowerCase()}`);
+  const targetList = targets.length > 1 ? `${targets.slice(0, -1).join(', ')} and ${targets[targets.length - 1]}` : targets[0];
+  const logged = progressStore.years.reduce((sum, y) => sum + y.updates.length, 0);
+  const firstYear = Math.min(...progressStore.years.map((y) => y.year));
+  return {
+    year: data.year,
+    done: `${done ? 'Yes.' : 'Not yet.'} ${yearAnswer(data, true)}`,
+    counts: `A year is done when every goal reaches its target. For ${data.year} that's ${targetList}. Going past a target still counts as met; falling short on any one means the year isn't done.`,
+    proof: `Every item on the record links to public proof: the talk's event or slides, the published article, or the project itself. All ${logged} items logged since ${firstYear} have one.`,
   };
 });
 
@@ -193,6 +214,28 @@ const whyPoints: { title: string; body: string }[] = [
           <p class="text-4xl font-black text-accent mb-2">03</p>
           <p class="font-semibold text-lg mb-1">Ship. Reflect. Sharpen.</p>
           <p class="text-sm text-muted">Each year ends with a review, not a resolution.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Straight answers: question-shaped headings for answer engines and readers alike (#30) -->
+    <section v-if="answers" class="mb-16" aria-labelledby="answers-heading" data-reveal>
+      <h2 id="answers-heading" class="text-3xl font-bold text-strong mb-8 font-heading">Straight answers.</h2>
+      <div class="space-y-8">
+        <div>
+          <h3 class="text-xl font-bold text-strong mb-2">Is Nerando done yet?</h3>
+          <p class="text-soft leading-relaxed mb-0">
+            {{ answers.done }}
+            <router-link to="/current" class="font-semibold">See the {{ answers.year }} board</router-link>.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-strong mb-2">What counts as done?</h3>
+          <p class="text-soft leading-relaxed mb-0">{{ answers.counts }}</p>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-strong mb-2">How is progress proven?</h3>
+          <p class="text-soft leading-relaxed mb-0">{{ answers.proof }}</p>
         </div>
       </div>
     </section>

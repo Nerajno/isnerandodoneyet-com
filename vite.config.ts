@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import { initialYears } from './src/data/years'
+import { llmsTxt, sitemapXml } from './src/seo/crawlFiles'
 
 // Design surface from @nerajno/dialects: portfolio | learn | teach | build
 const DIALECT_SURFACE = 'build'
@@ -32,9 +34,38 @@ function dialectThemeInit(): Plugin {
   }
 }
 
+// sitemap.xml and llms.txt, generated from src/data/years.ts at build (and
+// served the same way in dev), so they always match the record (#30).
+// robots.txt is static, in public/.
+function crawlFiles(): Plugin {
+  const files = () => {
+    const currentYear = new Date().getFullYear()
+    return {
+      'sitemap.xml': { type: 'application/xml; charset=utf-8', body: sitemapXml(initialYears, currentYear) },
+      'llms.txt': { type: 'text/plain; charset=utf-8', body: llmsTxt(initialYears, currentYear) },
+    }
+  }
+  return {
+    name: 'crawl-files',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = files()[(req.url ?? '').split('?')[0].slice(1) as 'sitemap.xml' | 'llms.txt']
+        if (!file) return next()
+        res.setHeader('Content-Type', file.type)
+        res.end(file.body)
+      })
+    },
+    generateBundle() {
+      for (const [fileName, { body }] of Object.entries(files())) {
+        this.emitFile({ type: 'asset', fileName, source: body })
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [dialectThemeInit(), vue(), tailwindcss()],
+  plugins: [dialectThemeInit(), vue(), tailwindcss(), crawlFiles()],
   server: {
     //devpost
     port: 2222,
