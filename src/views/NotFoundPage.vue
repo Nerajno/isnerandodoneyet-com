@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted } from 'vue';
+import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useProgressStore } from '../stores/progress';
 
@@ -16,23 +16,7 @@ const suggestedYear = computed(() => {
   return trackedYears.value.includes(year) ? year : null;
 });
 
-/** Per-page title and noindex, restored on leave so other pages keep theirs. */
-let previousTitle = '';
-let robots: HTMLMetaElement | null = null;
-
-onMounted(() => {
-  previousTitle = document.title;
-  document.title = 'Not found · IsNerandoDoneYet';
-  robots = document.createElement('meta');
-  robots.name = 'robots';
-  robots.content = 'noindex';
-  document.head.appendChild(robots);
-});
-
-onBeforeUnmount(() => {
-  document.title = previousTitle;
-  robots?.remove();
-});
+// Title and noindex come from the router's page meta (src/seo/pageMeta.ts).
 </script>
 
 <template>

@@ -53,6 +53,12 @@ export function longDate(parsed: ParsedDate): string {
   return parsed.day ? `${short}, ${parsed.year}` : `${short} ${parsed.year}`;
 }
 
+/** "October 29, 2026", "October 2026", or "2026": full month, for sentences. */
+export function fullDate({ year, month, day }: ParsedDate): string {
+  if (month === null) return `${year}`;
+  return day ? `${MONTHS[month]} ${day}, ${year}` : `${MONTHS[month]} ${year}`;
+}
+
 /** A goal's items oldest first, so slot numbers follow the order they shipped. */
 export function byDate(items: TimelineUpdate[]): TimelineUpdate[] {
   return items
