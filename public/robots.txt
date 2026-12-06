@@ -1,0 +1,22 @@
+# isnerandodoneyet.com: search and AI answer engines welcome; AI model training opted out.
+
+User-agent: *
+Allow: /
+
+# AI search and answer engines: may fetch, quote and cite pages.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+Allow: /
+
+# AI model training: opted out.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://isnerandodoneyet.com/sitemap.xml
