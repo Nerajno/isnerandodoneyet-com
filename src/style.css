@@ -16,6 +16,12 @@
    Fonts, radius and shadows need no mapping: tokens.css sets
    --font-sans/--font-mono/--font-display, --radius-* and --shadow-*
    unlayered, which overrides Tailwind's layered defaults. */
+/* Type floor: the build surface scales the root to 87.5% (14px), which put
+   Tailwind's text-xs at 10.5px. Small UI text never goes under 12px. */
+@theme {
+  --text-xs: max(0.75rem, 12px);
+}
+
 @theme inline {
   --color-surface: var(--bg);
   --color-surface-alt: var(--bg-alt);

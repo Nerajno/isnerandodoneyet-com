@@ -175,7 +175,7 @@ const filters = computed(() => [
 
 .log-tag {
   grid-area: tag;
-  @apply text-[0.7rem] font-bold tracking-wider uppercase;
+  @apply text-xs font-bold tracking-wider uppercase;
   color: var(--tone);
 }
 .log-title {
@@ -190,7 +190,7 @@ const filters = computed(() => [
   @apply text-accent;
 }
 .log-nosource {
-  @apply ml-1 rounded-sm border border-surface-strong px-1 text-[0.65rem] font-bold tracking-wide text-soft uppercase;
+  @apply ml-1 rounded-sm border border-surface-strong px-1 text-xs font-bold tracking-wide text-soft uppercase;
 }
 .log-event {
   @apply text-xs font-normal text-soft;

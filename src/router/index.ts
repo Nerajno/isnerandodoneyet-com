@@ -30,6 +30,11 @@ const routes = [
     name: 'YearDetail',
     component: () => import('../views/YearPage.vue'),
     props: (route: RouteLocationNormalized) => ({ year: Number(route.params.year) }),
+    // The year in progress has one home: /current (its canonical already points there).
+    beforeEnter: (to: RouteLocationNormalized) =>
+      Number(to.params.year) === new Date().getFullYear()
+        ? { path: '/current', query: to.query, hash: to.hash, replace: true }
+        : true,
   },
   {
     path: '/:pathMatch(.*)*',
