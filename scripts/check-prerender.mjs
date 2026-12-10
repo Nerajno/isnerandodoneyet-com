@@ -14,6 +14,9 @@
 // AC30.x labels are issue #30's criteria (SEO basics): AC30.2 "Last updated" dates,
 // AC30.3 one brand name, AC30.4 unique titles across every HTML file, AC30.5 crawl files.
 // The expected "Last updated" date mirrors lastUpdated/lastUpdatedIso in src/utils/answers.ts.
+//
+// AC75.x labels are issue #75's criteria (privacy page): AC75.2 page copy, AC75.3 head
+// tags and sitemap entry, AC75.4 a footer link to /privacy on every prerendered page.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -26,7 +29,7 @@ const yearsPath = 'src/data/years.ts';
 const currentYear = new Date().getFullYear();
 
 const failures = new Map(); // AC -> string[]
-const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8', 'AC30.2', 'AC30.3', 'AC30.4', 'AC30.5'];
+const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8', 'AC30.2', 'AC30.3', 'AC30.4', 'AC30.5', 'AC75.2', 'AC75.3', 'AC75.4'];
 for (const ac of ACS) failures.set(ac, []);
 const fail = (ac, msg) => failures.get(ac).push(msg);
 
@@ -168,6 +171,7 @@ const pages = [
   { route: '/current', file: 'current/index.html', h1: `${currentYear}:` },
   { route: '/archives', file: 'archives/index.html', h1: 'Archives' },
   { route: '/history', file: 'history/index.html', h1: null },
+  { route: '/privacy', file: 'privacy/index.html', h1: 'Privacy' },
   ...pastYears.map((y) => ({ route: `/year/${y.year}`, file: `year/${y.year}/index.html`, h1: `${y.year}:`, data: y })),
 ];
 
@@ -413,8 +417,57 @@ else {
 const llms = read('llms.txt');
 if (llms === null || !llms.trim()) fail('AC30.5', 'llms.txt missing or empty');
 else
-  for (const path of ['/current', '/archives', '/history'])
+  for (const path of ['/current', '/archives', '/history', '/privacy'])
     if (!llms.includes(`(${SITE}${path})`)) fail('AC30.5', `llms.txt: no link to ${SITE}${path}`);
+
+// AC75.2–AC75.4: the privacy page (#75)
+const PRIVACY_TITLE = 'Privacy · IsNerandoDoneYet';
+const privacy = present.find((p) => p.route === '/privacy');
+if (!privacy) fail('AC75.2', 'privacy/index.html missing');
+else if (privacy.app) {
+  const h1s = [...privacy.app.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => textOf(m[1]));
+  if (h1s.length !== 1 || h1s[0] !== 'Privacy') fail('AC75.2', `privacy: expected one <h1> "Privacy", found ${JSON.stringify(h1s)}`);
+  const want = [
+    ['no analytics', /no analytics/i],
+    ['no cookies', /no cookies/i],
+    ['theme setting', /\btheme\b/],
+    ['local storage', /local storage/i],
+    ['prompt builder', /prompt builder/i],
+    ['clipboard', /clipboard/i],
+    ['Netlify', /Netlify/],
+    ['external links', /other sites/i],
+    ['GitHub', /GitHub/],
+    ['Bluesky', /Bluesky/],
+  ];
+  for (const [label, re] of want) if (!re.test(privacy.text)) fail('AC75.2', `privacy: copy for "${label}" not found`);
+  if (!/Last updated\s*<time\b[^>]*\bdatetime="2026-12-10"[^>]*>\s*December 10, 2026\s*<\/time>/.test(privacy.app))
+    fail('AC75.2', 'privacy: no "Last updated <time datetime="2026-12-10">December 10, 2026</time>"');
+  for (const url of ['https://www.netlify.com/privacy/', 'https://github.com/Nerajno/isnerandodoneyet-com/issues']) {
+    const a = tags(privacy.app, 'a').find((t) => attr(t, 'href') === url);
+    if (!a) fail('AC75.2', `privacy: no <a href="${url}">`);
+    else if (attr(a, 'target') !== '_blank' || !/noopener/.test(attr(a, 'rel') || '') || !/noreferrer/.test(attr(a, 'rel') || ''))
+      fail('AC75.2', `privacy: ${url} needs target="_blank" rel="noopener noreferrer"`);
+  }
+  if (/@[a-z0-9-]+\.[a-z]/i.test(privacy.text)) fail('AC75.2', 'privacy: contains an email address');
+}
+if (privacy && privacy.html) {
+  const head = headOf(privacy.html);
+  const tm = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const t = tm ? collapse(decode(tm[1])) : '';
+  if (t !== PRIVACY_TITLE) fail('AC75.3', `privacy: <title> "${t}" != "${PRIVACY_TITLE}"`);
+  const canon = tags(head, 'link').filter((x) => (attr(x, 'rel') || '').toLowerCase() === 'canonical');
+  if (canon.length !== 1 || attr(canon[0], 'href') !== `${SITE}/privacy`)
+    fail('AC75.3', `privacy: expected one canonical ${SITE}/privacy`);
+  if (tags(head, 'meta').some((x) => (attr(x, 'name') || '').toLowerCase() === 'robots' && /noindex/i.test(attr(x, 'content') || '')))
+    fail('AC75.3', 'privacy: marked noindex');
+}
+if (sitemap !== null && !sitemap.includes(`<loc>${SITE}/privacy</loc>`)) fail('AC75.3', 'sitemap.xml: no /privacy entry');
+for (const p of present) {
+  if (!p.app) continue;
+  const footer = p.app.match(/<footer\b[\s\S]*?<\/footer>/i);
+  if (!footer || !tags(footer[0], 'a').some((t) => attr(t, 'href') === '/privacy'))
+    fail('AC75.4', `${p.file}: footer has no <a href="/privacy">`);
+}
 
 // ── report ───────────────────────────────────────────────────────────────────
 let total = 0;

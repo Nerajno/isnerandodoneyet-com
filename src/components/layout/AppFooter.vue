@@ -9,6 +9,7 @@
       <p class="text-soft flex flex-wrap justify-center gap-x-4 gap-y-2">
         <a href="https://bsky.app/profile/nerajno.bsky.social" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline">Bluesky</a>
         <a href="https://developingdvlpr.com/" target="_blank" rel="noopener noreferrer"  class="text-accent hover:underline">Portfolio</a>
+        <router-link to="/privacy" class="text-accent hover:underline">Privacy</router-link>
       </p>
     </div>
   </footer>

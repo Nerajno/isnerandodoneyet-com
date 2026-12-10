@@ -81,6 +81,17 @@ export function pageMeta(path: string, years: YearlyData[], currentYear: number)
     };
   }
 
+  if (clean === '/privacy') {
+    return {
+      title: brand('Privacy'),
+      description:
+        `What ${SITE_NAME} stores and sends: no analytics, no cookies, no tracking. ` +
+        'One theme setting stays in your browser.',
+      canonical: '/privacy',
+      noindex: false,
+    };
+  }
+
   const yearMatch = clean.match(/^\/year\/([^/]+)$/);
   if (yearMatch) {
     const year = Number(yearMatch[1]);
@@ -108,5 +119,5 @@ export function indexablePaths(years: YearlyData[], currentYear: number): string
     .filter((y) => y !== currentYear)
     .sort((a, b) => b - a)
     .map((y) => `/year/${y}`);
-  return ['/', '/current', '/archives', '/history', ...yearPaths];
+  return ['/', '/current', '/archives', '/history', '/privacy', ...yearPaths];
 }
