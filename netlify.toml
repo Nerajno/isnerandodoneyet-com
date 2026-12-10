@@ -5,10 +5,11 @@
 
 # Node version: .nvmrc, shared with CI (#35).
 
-# SPA fallback (#28): every path that isn't a real file loads the app, so deep
-# links like /current or /year/2025 work on a hard load, and unknown paths reach
-# the app's own 404 page. Netlify serves real files first, so assets are unaffected.
+# SPA fallback (#28): Netlify serves real files first, so assets and every
+# prerendered page (dist/<route>/index.html, written by scripts/prerender.mjs)
+# load as static HTML. Anything else gets spa.html, the unrendered app shell,
+# which renders client-side: unknown paths reach the app's own 404 page.
 [[redirects]]
   from = "/*"
-  to = "/index.html"
+  to = "/spa.html"
   status = 200

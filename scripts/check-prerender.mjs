@@ -1,0 +1,296 @@
+#!/usr/bin/env node
+// Verifies the static prerender output in dist/ against the acceptance criteria.
+// No dependencies: node: built-ins only, and src/data/years.ts is read as text.
+//
+// Usage: node scripts/check-prerender.mjs [distDir=dist] [netlifyToml=netlify.toml]
+// Paths are relative to the cwd (the repo root). Exit 0 when every check passes, 1 otherwise.
+//
+// Title normalization (AC4/AC5): the page shows an update's title as
+// `link.text || text`, cut at the first "||" (see splitTitle in src/utils/goals.ts).
+// This script takes that string, cuts it again at the first " - " or ":" and trims it,
+// then looks for it in the #app text after tags are stripped, basic entities decoded
+// and whitespace collapsed. The comparison is case-sensitive.
+
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import process from 'node:process';
+
+const SITE = 'https://isnerandodoneyet.com';
+const distDir = process.argv[2] || 'dist';
+const tomlPath = process.argv[3] || 'netlify.toml';
+const yearsPath = 'src/data/years.ts';
+const currentYear = new Date().getFullYear();
+
+const failures = new Map(); // AC -> string[]
+const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8'];
+for (const ac of ACS) failures.set(ac, []);
+const fail = (ac, msg) => failures.get(ac).push(msg);
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+const decode = (s) =>
+  s
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x27;/gi, "'")
+    .replace(/&amp;/g, '&');
+const collapse = (s) => s.replace(/\s+/g, ' ').trim();
+const textOf = (html) =>
+  collapse(decode(html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, ' ')));
+
+function appInner(html) {
+  const open = '<div id="app">';
+  const start = html.indexOf(open);
+  if (start < 0) return null;
+  const from = start + open.length;
+  const ends = [html.indexOf('<script type="module"', from), html.indexOf('</body>', from)].filter(
+    (i) => i >= 0,
+  );
+  const end = ends.length ? Math.min(...ends) : html.length;
+  return html
+    .slice(from, end)
+    .trim()
+    .replace(/<\/div>\s*$/, '')
+    .trim();
+}
+
+const headOf = (html) => {
+  const i = html.indexOf('</head>');
+  return i < 0 ? html : html.slice(0, i);
+};
+const count = (s, re) => (s.match(re) || []).length;
+const attr = (tag, name) => {
+  const m = tag.match(new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i'));
+  return m ? (m[2] ?? m[3]) : null;
+};
+const tags = (html, name) => html.match(new RegExp(`<${name}\\b[^>]*>`, 'gi')) || [];
+
+function hasHref(html, url) {
+  return html.includes(`href="${url}"`) || html.includes(`href="${url.replace(/&/g, '&amp;')}"`);
+}
+
+function shortTitle(raw) {
+  const base = raw.split(/\s*\|\|\s*/)[0];
+  const cut = base.split(/ - |:/)[0].trim();
+  return collapse(cut || base);
+}
+
+// ── years.ts (text parse) ────────────────────────────────────────────────────
+const STR = String.raw`'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"|\x60((?:[^\x60\\]|\\.)*)\x60`;
+const unescape = (s) => s.replace(/\\(.)/g, '$1');
+const strAfter = (src, key) => {
+  const m = src.match(new RegExp(`\\b${key}\\s*:\\s*(?:${STR})`));
+  return m ? unescape(m[1] ?? m[2] ?? m[3]) : null;
+};
+
+function parseYears(src) {
+  const clean = src.replace(/^\s*\/\/.*$/gm, '');
+  const heads = [...clean.matchAll(/^ {2}\{\s*\n\s*year:\s*(\d{4})/gm)];
+  return heads.map((h, i) => {
+    const block = clean.slice(h.index, i + 1 < heads.length ? heads[i + 1].index : clean.length);
+    const u = block.indexOf('updates:');
+    const updates = [];
+    if (u >= 0) {
+      const items = block.slice(u).split(/^ {6}\{/m).slice(1);
+      for (const item of items) {
+        const linkM = item.match(/\blink\s*:\s*\{([\s\S]*?)\}/);
+        const rest = linkM ? item.replace(linkM[0], '') : item;
+        const text = strAfter(rest, 'text');
+        const url = linkM ? strAfter(linkM[1], 'url') : null;
+        const linkText = linkM ? strAfter(linkM[1], 'text') : null;
+        const raw = linkText || text;
+        if (raw) updates.push({ title: shortTitle(raw), url });
+      }
+    }
+    return { year: Number(h[1]), updates };
+  });
+}
+
+// ── run ──────────────────────────────────────────────────────────────────────
+if (!existsSync(distDir) || !statSync(distDir).isDirectory() || readdirSync(distDir).length === 0) {
+  console.log(`FAIL [AC1] dist directory "${distDir}" is missing or empty; run npm run build first`);
+  console.log('Summary: 1 failure (no dist to check)');
+  process.exit(1);
+}
+
+let years = [];
+try {
+  years = parseYears(readFileSync(yearsPath, 'utf8'));
+} catch (e) {
+  fail('AC1', `cannot read ${yearsPath}: ${e.message}`);
+}
+if (!years.length) fail('AC1', `no tracked years parsed from ${yearsPath}`);
+const pastYears = years.filter((y) => y.year !== currentYear);
+const current = years.find((y) => y.year === currentYear);
+
+const read = (rel) => {
+  const p = join(distDir, rel);
+  return existsSync(p) ? readFileSync(p, 'utf8') : null;
+};
+
+// Prerendered pages: route -> { file, h1 expectation }
+const pages = [
+  { route: '/', file: 'index.html', h1: 'Is Nerando done yet?' },
+  { route: '/current', file: 'current/index.html', h1: `${currentYear}:` },
+  { route: '/archives', file: 'archives/index.html', h1: 'Archives' },
+  { route: '/history', file: 'history/index.html', h1: null },
+  ...pastYears.map((y) => ({ route: `/year/${y.year}`, file: `year/${y.year}/index.html`, h1: `${y.year}:`, data: y })),
+];
+
+// AC1: files exist
+for (const p of pages) if (!existsSync(join(distDir, p.file))) fail('AC1', `missing ${p.file} (${p.route})`);
+if (!existsSync(join(distDir, 'spa.html'))) fail('AC1', 'missing spa.html');
+if (existsSync(join(distDir, 'year', String(currentYear))))
+  fail('AC1', `year/${currentYear}/ must not exist (current year lives at /current)`);
+
+for (const p of pages) {
+  p.html = read(p.file);
+  p.app = p.html ? appInner(p.html) : null;
+  p.text = p.app ? textOf(p.app) : '';
+}
+const present = pages.filter((p) => p.html);
+
+// AC3: one non-empty h1 with the expected text
+for (const p of present) {
+  if (!p.app) {
+    fail('AC3', `${p.file}: #app is empty or missing`);
+    continue;
+  }
+  const n = count(p.app, /<h1[\s>]/gi);
+  if (n !== 1) {
+    fail('AC3', `${p.file}: expected exactly one <h1> in #app, found ${n}`);
+    continue;
+  }
+  const m = p.app.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
+  const h1 = m ? textOf(m[1]) : '';
+  if (!h1) fail('AC3', `${p.file}: <h1> is empty`);
+  else if (p.h1 && !h1.includes(p.h1)) fail('AC3', `${p.file}: <h1> "${h1}" does not contain "${p.h1}"`);
+}
+
+function checkItems(ac, p, updates) {
+  for (const u of updates) {
+    if (u.url && !hasHref(p.app, u.url)) fail(ac, `${p.file}: no <a href="${u.url}">`);
+    if (u.title && !p.text.includes(u.title)) fail(ac, `${p.file}: title text "${u.title}" not found`);
+  }
+}
+
+// AC4: current-year page
+const cur = present.find((p) => p.route === '/current');
+if (cur && cur.app) {
+  if (!/has met \d+ of \d+ goals/.test(cur.text)) fail('AC4', `${cur.file}: no "has met N of M goals" sentence`);
+  if (!/\d+\/\d+|of \d+/.test(cur.text)) fail('AC4', `${cur.file}: no "N/M" or "of N" count`);
+  if (current) checkItems('AC4', cur, current.updates);
+} else if (!cur) fail('AC4', 'current/index.html missing');
+
+// AC5: past-year pages + archives links
+for (const p of present.filter((x) => x.data)) {
+  if (!p.app) continue;
+  if (!/met \d+ of \d+ goals/.test(p.text)) fail('AC5', `${p.file}: no "met N of M goals" sentence`);
+  if (!/\d+\/\d+|of \d+/.test(p.text)) fail('AC5', `${p.file}: no "N/M" or "of N" count`);
+  checkItems('AC5', p, p.data.updates);
+}
+const arch = present.find((p) => p.route === '/archives');
+if (arch) {
+  for (const y of pastYears) if (!arch.html.includes(`href="/year/${y.year}"`)) fail('AC5', `archives: no href="/year/${y.year}"`);
+  if (current && !arch.html.includes('href="/current"')) fail('AC5', 'archives: no href="/current" for the current year');
+}
+
+// AC6: per-page head
+const titles = new Map();
+for (const p of present) {
+  const head = headOf(p.html);
+  const f = p.file;
+  const tc = count(head, /<title[\s>]/gi);
+  if (tc !== 1) fail('AC6', `${f}: expected one <title>, found ${tc}`);
+  const tm = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const title = tm ? collapse(decode(tm[1])) : '';
+  if (title) {
+    if (titles.has(title)) fail('AC6', `${f}: <title> "${title}" duplicates ${titles.get(title)}`);
+    else titles.set(title, f);
+  }
+  const metas = tags(head, 'meta');
+  const desc = metas.filter((t) => (attr(t, 'name') || '').toLowerCase() === 'description');
+  if (desc.length !== 1) fail('AC6', `${f}: expected one meta description, found ${desc.length}`);
+  const canon = tags(head, 'link').filter((t) => (attr(t, 'rel') || '').toLowerCase() === 'canonical');
+  if (canon.length !== 1) fail('AC6', `${f}: expected one canonical link, found ${canon.length}`);
+  else if (!(attr(canon[0], 'href') || '').startsWith(SITE))
+    fail('AC6', `${f}: canonical href "${attr(canon[0], 'href')}" does not start with ${SITE}`);
+  for (const prop of ['og:title', 'og:description']) {
+    const n = metas.filter((t) => attr(t, 'property') === prop).length;
+    if (n !== 1) fail('AC6', `${f}: expected one property="${prop}", found ${n}`);
+  }
+  const ogt = metas.find((t) => attr(t, 'property') === 'og:title');
+  if (ogt && title && decode(attr(ogt, 'content') || '') !== title)
+    fail('AC6', `${f}: og:title "${decode(attr(ogt, 'content') || '')}" != <title> "${title}"`);
+  const ld = [...head.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(
+    (m) => (attr(m[0], 'type') || '') === 'application/ld+json' && attr(m[0], 'id') === 'structured-data',
+  );
+  if (ld.length !== 1) fail('AC6', `${f}: expected one ld+json#structured-data script, found ${ld.length}`);
+  else {
+    try {
+      JSON.parse(ld[0][2]);
+    } catch (e) {
+      fail('AC6', `${f}: structured-data JSON does not parse (${e.message})`);
+    }
+  }
+}
+
+// AC7: every HTML file in dist
+const walk = (dir) =>
+  readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walk(p) : n.endsWith('.html') ? [p] : [];
+  });
+for (const file of walk(distDir)) {
+  const html = readFileSync(file, 'utf8');
+  const rel = relative(distDir, file);
+  const ci = html.toLowerCase().indexOf('<meta charset');
+  if (ci < 0 || ci >= 1024) fail('AC7', `${rel}: <meta charset at byte ${ci} (must be 0..1023)`);
+  const si = html.indexOf('<script data-surface=');
+  const hi = html.indexOf('</head>');
+  if (si < 0 || hi < 0 || si > hi) fail('AC7', `${rel}: no <script data-surface= before </head>`);
+}
+
+// AC8: SPA shell + fallback redirect
+const spa = read('spa.html');
+const index = read('index.html');
+if (spa) {
+  if (!spa.includes('<div id="app"></div>')) fail('AC8', 'spa.html: does not contain an empty <div id="app"></div>');
+  if (index) {
+    const assets = (html) => ({
+      js: tags(html, 'script')
+        .filter((t) => attr(t, 'type') === 'module' && attr(t, 'src'))
+        .map((t) => attr(t, 'src'))
+        .sort(),
+      css: tags(html, 'link')
+        .filter((t) => (attr(t, 'rel') || '').toLowerCase() === 'stylesheet')
+        .map((t) => attr(t, 'href'))
+        .sort(),
+    });
+    const a = assets(spa);
+    const b = assets(index);
+    if (a.js.join() !== b.js.join()) fail('AC8', `spa.html module scripts [${a.js}] != index.html [${b.js}]`);
+    if (a.css.join() !== b.css.join()) fail('AC8', `spa.html stylesheets [${a.css}] != index.html [${b.css}]`);
+  }
+} else fail('AC8', 'spa.html missing');
+if (existsSync(tomlPath)) {
+  const toml = readFileSync(tomlPath, 'utf8');
+  if (!/to\s*=\s*"\/spa\.html"/.test(toml)) fail('AC8', `${tomlPath}: no to = "/spa.html"`);
+  if (!/status\s*=\s*200\b/.test(toml)) fail('AC8', `${tomlPath}: no status = 200`);
+} else fail('AC8', `${tomlPath} missing`);
+
+// ── report ───────────────────────────────────────────────────────────────────
+let total = 0;
+for (const ac of ACS) {
+  const list = failures.get(ac);
+  total += list.length;
+  if (list.length) for (const m of list) console.log(`FAIL [${ac}] ${m}`);
+  else console.log(`ok [${ac}]`);
+}
+console.log(
+  total
+    ? `Summary: ${total} failure(s) across ${ACS.filter((a) => failures.get(a).length).join(', ')}`
+    : `Summary: all checks passed (${present.length} prerendered pages, years ${years.map((y) => y.year).join(', ')})`,
+);
+process.exit(total ? 1 : 0);

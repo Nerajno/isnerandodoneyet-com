@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router';
+import { createRouter, type RouteLocationNormalized, type Router, type RouterHistory } from 'vue-router';
 import { initialYears } from '../data/years';
 import { pageMeta } from '../seo/pageMeta';
 import { applyMeta, applyStructuredData } from '../seo/applyMeta';
@@ -43,23 +43,29 @@ const routes = [
   },
 ];
 
-const router = createRouter({
-  history: createWebHistory(),
-  routes,
-  scrollBehavior(_to, _from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition;
-    } else {
-      return { top: 0 };
-    }
-  },
-});
+/** A fresh router per app: the browser passes web history, the prerender memory history. */
+export function createAppRouter(history: RouterHistory): Router {
+  return createRouter({
+    history,
+    routes,
+    scrollBehavior(_to, _from, savedPosition) {
+      if (savedPosition) {
+        return savedPosition;
+      } else {
+        return { top: 0 };
+      }
+    },
+  });
+}
 
-// Per-page title, description, canonical and robots (#30) and JSON-LD (#31), from the data.
-router.afterEach((to) => {
-  const currentYear = new Date().getFullYear();
-  applyMeta(pageMeta(to.path, initialYears, currentYear));
-  applyStructuredData(structuredData(to.path, initialYears, currentYear)); // #31
-});
-
-export default router;
+/**
+ * Per-page title, description, canonical and robots (#30) and JSON-LD (#31), from the data.
+ * Browser only: the prerender writes the same tags into the HTML instead (src/seo/headHtml.ts).
+ */
+export function installMetaHooks(router: Router): void {
+  router.afterEach((to) => {
+    const currentYear = new Date().getFullYear();
+    applyMeta(pageMeta(to.path, initialYears, currentYear));
+    applyStructuredData(structuredData(to.path, initialYears, currentYear)); // #31
+  });
+}
