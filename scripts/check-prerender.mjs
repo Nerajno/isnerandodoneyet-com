@@ -10,6 +10,10 @@
 // This script takes that string, cuts it again at the first " - " or ":" and trims it,
 // then looks for it in the #app text after tags are stripped, basic entities decoded
 // and whitespace collapsed. The comparison is case-sensitive.
+//
+// AC30.x labels are issue #30's criteria (SEO basics): AC30.2 "Last updated" dates,
+// AC30.3 one brand name, AC30.4 unique titles across every HTML file, AC30.5 crawl files.
+// The expected "Last updated" date mirrors lastUpdated/lastUpdatedIso in src/utils/answers.ts.
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -22,7 +26,7 @@ const yearsPath = 'src/data/years.ts';
 const currentYear = new Date().getFullYear();
 
 const failures = new Map(); // AC -> string[]
-const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8'];
+const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8', 'AC30.2', 'AC30.3', 'AC30.4', 'AC30.5'];
 for (const ac of ACS) failures.set(ac, []);
 const fail = (ac, msg) => failures.get(ac).push(msg);
 
@@ -84,6 +88,32 @@ const strAfter = (src, key) => {
   return m ? unescape(m[1] ?? m[2] ?? m[3]) : null;
 };
 
+// Mirrors parseUpdateDate / dateKey / fullDate in src/utils/goals.ts.
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+function parseDate(date, fallbackYear) {
+  const m = date.match(/([A-Za-z]+)\s+(?:(\d{1,2})(?:\s*[-–]\s*\d{1,2})?,\s*)?(\d{4})/);
+  const month = m ? MONTHS.indexOf(m[1]) : -1;
+  if (m && month !== -1) return { year: Number(m[3]), month, day: m[2] ? Number(m[2]) : null };
+  const y = date.match(/\b(\d{4})\b/);
+  return { year: y ? Number(y[1]) : fallbackYear, month: null, day: null };
+}
+const dateKey = ({ year, month, day }) => (month === null ? year * 10000 : year * 10000 + (month + 1) * 100 + (day ?? 0));
+const fullDate = ({ year, month, day }) =>
+  month === null ? `${year}` : day ? `${MONTHS[month]} ${day}, ${year}` : `${MONTHS[month]} ${year}`;
+const pad = (n) => String(n).padStart(2, '0');
+const isoDate = ({ year, month, day }) =>
+  month === null ? `${year}` : day ? `${year}-${pad(month + 1)}-${pad(day)}` : `${year}-${pad(month + 1)}`;
+
+/** The newest logged item (latest key; on a tie, the later one in the file), as byDate picks it. */
+function lastUpdatedOf(updates) {
+  let best = null;
+  for (const u of updates) if (u.parsed && (!best || dateKey(u.parsed) >= dateKey(best))) best = u.parsed;
+  return best ? { label: fullDate(best), iso: isoDate(best) } : null;
+}
+
 function parseYears(src) {
   const clean = src.replace(/^\s*\/\/.*$/gm, '');
   const heads = [...clean.matchAll(/^ {2}\{\s*\n\s*year:\s*(\d{4})/gm)];
@@ -100,7 +130,10 @@ function parseYears(src) {
         const url = linkM ? strAfter(linkM[1], 'url') : null;
         const linkText = linkM ? strAfter(linkM[1], 'text') : null;
         const raw = linkText || text;
-        if (raw) updates.push({ title: shortTitle(raw), url });
+        const date = strAfter(rest, 'date');
+        const ownYear = rest.match(/\byear\s*:\s*(\d{4})/);
+        const parsed = date !== null ? parseDate(date, ownYear ? Number(ownYear[1]) : Number(h[1])) : null;
+        if (raw || parsed) updates.push({ title: raw ? shortTitle(raw) : null, url, parsed });
       }
     }
     return { year: Number(h[1]), updates };
@@ -279,6 +312,109 @@ if (existsSync(tomlPath)) {
   if (!/to\s*=\s*"\/spa\.html"/.test(toml)) fail('AC8', `${tomlPath}: no to = "/spa.html"`);
   if (!/status\s*=\s*200\b/.test(toml)) fail('AC8', `${tomlPath}: no status = 200`);
 } else fail('AC8', `${tomlPath} missing`);
+
+// AC30.2: "Last updated <time datetime=…>" on /current and every year page, from the data
+for (const p of present.filter((x) => x.route === '/current' || x.data)) {
+  if (!p.app) continue;
+  const data = p.data || current;
+  const want = data ? lastUpdatedOf(data.updates) : null;
+  const m = p.app.match(/Last updated\s*<time\b([^>]*)>([\s\S]*?)<\/time>/);
+  if (!want) {
+    if (/Last updated/.test(p.text)) fail('AC30.2', `${p.file}: shows "Last updated" but no items are logged`);
+    continue;
+  }
+  if (!m) {
+    fail('AC30.2', `${p.file}: no "Last updated <time datetime=…>" (expected ${want.label})`);
+    continue;
+  }
+  const dt = attr(`<time${m[1]}>`, 'datetime');
+  const label = textOf(m[2]);
+  if (dt !== want.iso) fail('AC30.2', `${p.file}: <time datetime="${dt}"> != expected "${want.iso}"`);
+  if (label !== want.label) fail('AC30.2', `${p.file}: "Last updated" text "${label}" != expected "${want.label}"`);
+}
+
+// Every file under a directory (for whole-output text checks).
+const walkAll = (dir) =>
+  readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? walkAll(p) : [p];
+  });
+const TEXT_EXT = /\.(html|js|mjs|css|json|txt|xml|svg|webmanifest|map)$/i;
+
+// AC30.3: one brand name. "Is Nerando Done Yet" (case-sensitive) is not used as a name anywhere.
+const BAD_NAME = 'Is Nerando Done Yet';
+const HOME_TITLE = "IsNerandoDoneYet: Nerando Johnson's public goals, with proof";
+const nameScan = [
+  ...walkAll(distDir).filter((f) => TEXT_EXT.test(f)),
+  ...(existsSync('index.html') ? ['index.html'] : []),
+  ...(existsSync('src') ? walkAll('src').filter((f) => /\.(ts|vue|js|css|html|json)$/.test(f)) : []),
+];
+for (const f of nameScan) if (readFileSync(f, 'utf8').includes(BAD_NAME)) fail('AC30.3', `${f}: contains "${BAD_NAME}"`);
+const home = present.find((p) => p.route === '/');
+if (home) {
+  const tm = headOf(home.html).match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const t = tm ? collapse(decode(tm[1])) : '';
+  if (t !== HOME_TITLE) fail('AC30.3', `index.html: home <title> "${t}" != "${HOME_TITLE}"`);
+  const ld = headOf(home.html).match(/<script\b[^>]*id="structured-data"[^>]*>([\s\S]*?)<\/script>/i);
+  let graph = [];
+  try {
+    const json = ld ? JSON.parse(ld[1]) : null;
+    graph = json ? (Array.isArray(json['@graph']) ? json['@graph'] : [json]) : [];
+  } catch {
+    // unparseable JSON-LD is reported under AC6
+  }
+  const site = graph.find((n) => n && n['@type'] === 'WebSite');
+  if (!site) fail('AC30.3', 'index.html: no WebSite node in structured data');
+  else if (site.alternateName !== undefined) fail('AC30.3', `index.html: WebSite has alternateName ${JSON.stringify(site.alternateName)}`);
+  if (home.app && !textOf(home.app).includes('Is Nerando done yet?')) fail('AC30.3', 'index.html: H1 question "Is Nerando done yet?" is gone');
+}
+
+// AC30.4: every prerendered HTML file has a unique <title>, a description and a canonical
+const allTitles = new Map();
+for (const file of walk(distDir)) {
+  const rel = relative(distDir, file);
+  if (rel === 'spa.html') continue; // the SPA fallback shell is not a page of its own
+  const head = headOf(readFileSync(file, 'utf8'));
+  const tm = head.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const title = tm ? collapse(decode(tm[1])) : '';
+  if (!title) fail('AC30.4', `${rel}: no <title>`);
+  else if (allTitles.has(title)) fail('AC30.4', `${rel}: <title> "${title}" duplicates ${allTitles.get(title)}`);
+  else allTitles.set(title, rel);
+  const desc = tags(head, 'meta').filter((t) => (attr(t, 'name') || '').toLowerCase() === 'description');
+  if (desc.length !== 1 || !(attr(desc[0], 'content') || '').trim()) fail('AC30.4', `${rel}: no single non-empty meta description`);
+  const canon = tags(head, 'link').filter((t) => (attr(t, 'rel') || '').toLowerCase() === 'canonical');
+  if (canon.length !== 1 || !attr(canon[0], 'href')) fail('AC30.4', `${rel}: no single canonical link`);
+}
+
+// AC30.5: crawl files
+const robots = read('robots.txt');
+if (robots === null) fail('AC30.5', 'robots.txt missing');
+else {
+  if (!/^User-agent:\s*\*\s*$/m.test(robots)) fail('AC30.5', 'robots.txt: no "User-agent: *" line');
+  if (!robots.split(/\r?\n/).some((l) => l.trim() === `Sitemap: ${SITE}/sitemap.xml`))
+    fail('AC30.5', `robots.txt: no "Sitemap: ${SITE}/sitemap.xml" line`);
+}
+const sitemap = read('sitemap.xml');
+if (sitemap === null) fail('AC30.5', 'sitemap.xml missing');
+else {
+  if (!/^<\?xml\b[^>]*\?>\s*<urlset\b[^>]*xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"[^>]*>[\s\S]*<\/urlset>\s*$/.test(sitemap))
+    fail('AC30.5', 'sitemap.xml: not an <?xml?> + sitemaps.org <urlset>…</urlset> document');
+  const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1].trim());
+  const urlCount = count(sitemap, /<url>/g);
+  if (urlCount !== locs.length) fail('AC30.5', `sitemap.xml: ${urlCount} <url> but ${locs.length} <loc>`);
+  for (const p of pages) {
+    const url = `${SITE}${p.route}`;
+    const n = locs.filter((l) => l === url).length;
+    if (n !== 1) fail('AC30.5', `sitemap.xml: expected one <loc>${url}</loc>, found ${n}`);
+  }
+  if (locs.some((l) => l === `${SITE}/year/${currentYear}`))
+    fail('AC30.5', `sitemap.xml: lists /year/${currentYear} (the current year lives at /current)`);
+}
+const llms = read('llms.txt');
+if (llms === null || !llms.trim()) fail('AC30.5', 'llms.txt missing or empty');
+else
+  for (const path of ['/current', '/archives', '/history'])
+    if (!llms.includes(`(${SITE}${path})`)) fail('AC30.5', `llms.txt: no link to ${SITE}${path}`);
 
 // ── report ───────────────────────────────────────────────────────────────────
 let total = 0;

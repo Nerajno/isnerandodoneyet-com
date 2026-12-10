@@ -39,7 +39,6 @@ function siteNodes(): Node[] {
       '@type': 'WebSite',
       '@id': WEBSITE_ID,
       name: SITE_NAME,
-      alternateName: 'Is Nerando Done Yet?',
       url: `${SITE_URL}/`,
       inLanguage: 'en',
       author: person,

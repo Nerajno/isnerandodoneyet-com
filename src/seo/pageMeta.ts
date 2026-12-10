@@ -44,7 +44,7 @@ export function pageMeta(path: string, years: YearlyData[], currentYear: number)
 
   if (clean === '/') {
     return {
-      title: `Is Nerando Done Yet? ${PERSON}'s public goals, with proof`,
+      title: `${SITE_NAME}: ${PERSON}'s public goals, with proof`,
       description:
         `${PERSON}'s public accountability tracker: yearly goals for talks, articles and projects ` +
         `since ${first}, every item linked to proof.`,
