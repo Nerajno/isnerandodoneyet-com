@@ -21,6 +21,7 @@
 // AC54.x labels are issue #54's criteria (Lighthouse fixes, incl. #41's headers):
 // AC54.3 each page links its route CSS in <head> and every local href/src exists,
 // AC54.5 dist/_headers carries the exact security and Cache-Control headers,
+// AC54.6 no built CSS inlines a font as a data: URI (the CSP's font-src is 'self'),
 // AC54.7 its script-src hashes equal sha256 of every inline executable script in
 // every dist HTML file. AC54.7 recomputes them here, independently of scripts/headers.mjs.
 
@@ -36,7 +37,7 @@ const yearsPath = 'src/data/years.ts';
 const currentYear = new Date().getFullYear();
 
 const failures = new Map(); // AC -> string[]
-const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8', 'AC30.2', 'AC30.3', 'AC30.4', 'AC30.5', 'AC75.2', 'AC75.3', 'AC75.4', 'AC54.3', 'AC54.5', 'AC54.7'];
+const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8', 'AC30.2', 'AC30.3', 'AC30.4', 'AC30.5', 'AC75.2', 'AC75.3', 'AC75.4', 'AC54.3', 'AC54.5', 'AC54.6', 'AC54.7'];
 for (const ac of ACS) failures.set(ac, []);
 const fail = (ac, msg) => failures.get(ac).push(msg);
 
@@ -577,6 +578,13 @@ else {
   const htmlPaths = ['/', '/index.html', '/spa.html', ...pages.flatMap((p) => (p.route === '/' ? [] : [p.route, `${p.route}/`]))];
   for (const path of htmlPaths) want(path, 'Cache-Control', 'public, max-age=0, must-revalidate');
 }
+
+// AC54.6: no data: fonts in built CSS (font-src 'self' would block them)
+const assetsDir = join(distDir, 'assets');
+if (existsSync(assetsDir))
+  for (const f of readdirSync(assetsDir).filter((n) => n.endsWith('.css')))
+    if (/url\(\s*["']?data:(?:font|application\/(?:x-)?font)/i.test(readFileSync(join(assetsDir, f), 'utf8')))
+      fail('AC54.6', `assets/${f}: inlines a font as a data: URI`);
 
 // AC54.7: script-src hashes == sha256 of every inline executable script, recomputed here
 const scriptSrc = (rules.get('/*')?.get('content-security-policy') || [''])[0]
