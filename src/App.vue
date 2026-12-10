@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import AppHeader from './components/layout/AppHeader.vue';
 import AppFooter from './components/layout/AppFooter.vue';
+import { onMounted } from 'vue';
 import { useThemeStore } from './stores/theme';
 
+// init() reads localStorage and matchMedia and writes <html>, so it waits for the
+// browser: the prerendered HTML and the first client render then agree (the inline
+// theme script has already set the <html> class before paint).
 const theme = useThemeStore();
-theme.init();
+onMounted(() => theme.init());
 </script>
 
 <template>
