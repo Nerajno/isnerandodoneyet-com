@@ -23,7 +23,7 @@ function lastmodFor(path: string, years: YearlyData[], currentYear: number): str
   if (yearMatch) return newestIn(years.filter((y) => y.year === Number(yearMatch[1])));
   if (path === '/current') return newestIn(years.filter((y) => y.year === currentYear));
   if (path === '/' || path === '/archives') return newestIn(years);
-  return null; // /history: no data-driven date
+  return null; // /history, /privacy: no data-driven date
 }
 
 export function sitemapXml(years: YearlyData[], currentYear: number): string {
@@ -63,6 +63,7 @@ export function llmsTxt(years: YearlyData[], currentYear: number): string {
     link('Archives', '/archives', 'every tracked year, with goals met and items shipped'),
     link('History', '/history', 'how the tracker started and grew'),
     link('About', '/', 'what this is, and how to build your own tracker'),
+    link('Privacy', '/privacy', 'no analytics, no cookies, no tracking; what the site stores and sends'),
     '',
     '## Years',
     '',

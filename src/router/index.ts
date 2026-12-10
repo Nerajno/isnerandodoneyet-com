@@ -26,6 +26,11 @@ const routes = [
     component: () => import('../views/HistoryPage.vue'),
   },
   {
+    path: '/privacy',
+    name: 'Privacy',
+    component: () => import('../views/PrivacyPage.vue'),
+  },
+  {
     path: '/year/:year',
     name: 'YearDetail',
     component: () => import('../views/YearPage.vue'),
