@@ -20,14 +20,15 @@ const linksTucked = computed(() => tucked.value && !focusInside.value);
 let lastY = 0;
 let frame = 0;
 let resizeObserver: ResizeObserver | undefined;
-const phone = window.matchMedia('(max-width: 767.98px)');
+/** Set on mount: there is no window during the prerender. */
+let phone: MediaQueryList | undefined;
 
 function onScroll() {
   if (frame) return;
   frame = requestAnimationFrame(() => {
     frame = 0;
     const y = window.scrollY;
-    if (!phone.matches || y < fullHeight.value) tucked.value = false;
+    if (!phone?.matches || y < fullHeight.value) tucked.value = false;
     else if (y > lastY + 4) tucked.value = true;
     else if (y < lastY - 4) tucked.value = false;
     lastY = y;
@@ -41,6 +42,7 @@ function measure() {
 }
 
 onMounted(() => {
+  phone = window.matchMedia('(max-width: 767.98px)');
   measure();
   lastY = window.scrollY;
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -54,7 +56,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll);
-  phone.removeEventListener('change', onScroll);
+  phone?.removeEventListener('change', onScroll);
   resizeObserver?.disconnect();
   cancelAnimationFrame(frame);
 });
