@@ -2,15 +2,34 @@
 // they can't drift from it. Used for page descriptions (search snippets),
 // the answer line on the pages, and llms.txt (#30).
 import type { YearlyData } from '../types';
-import { byDate, fullDate, parseUpdateDate, recordFacts, summarizeYear } from './goals';
+import { byDate, fullDate, parseUpdateDate, recordFacts, summarizeYear, type ParsedDate } from './goals';
 
 export const PERSON = 'Nerando Johnson';
 
-/** The newest logged item's date, e.g. "December 2026"; null if nothing is logged. */
-export function lastUpdated(data: YearlyData): string | null {
+/** The newest logged item's parsed date; null if nothing is logged. */
+function newestDate(data: YearlyData): ParsedDate | null {
   const sorted = byDate(data.updates);
   const newest = sorted[sorted.length - 1];
-  return newest ? fullDate(parseUpdateDate(newest)) : null;
+  return newest ? parseUpdateDate(newest) : null;
+}
+
+/** The newest logged item's date, e.g. "December 2026"; null if nothing is logged. */
+export function lastUpdated(data: YearlyData): string | null {
+  const parsed = newestDate(data);
+  return parsed ? fullDate(parsed) : null;
+}
+
+/**
+ * The same date as lastUpdated, as an ISO value of matching precision for
+ * <time datetime>: "2026-12-04", "2026-12" or "2026"; null if nothing is logged.
+ */
+export function lastUpdatedIso(data: YearlyData): string | null {
+  const parsed = newestDate(data);
+  if (!parsed) return null;
+  const { year, month, day } = parsed;
+  if (month === null) return `${year}`;
+  const mm = String(month + 1).padStart(2, '0');
+  return day ? `${year}-${mm}-${String(day).padStart(2, '0')}` : `${year}-${mm}`;
 }
 
 /** "talks 10 of 10, projects 4 of 10, articles 16 of 10": raw counts, never a blended %. */
