@@ -58,15 +58,16 @@ const rows = computed(() =>
         <router-link
           :to="row.current ? '/current' : `/year/${row.year}`"
           class="record-row"
-          :aria-label="`${row.year}: ${row.verdict}, ${row.shipped} shipped`"
-          :aria-describedby="`record-goals-${row.year}`"
         >
+          <!-- The visible text is the link's accessible name (WCAG 2.5.3); the sr-only
+               separators make it read as "2025: verdict, goals…, 12 shipped". -->
           <div class="record-year">
-            <span class="record-year-num">{{ row.year }}</span>
+            <span class="record-year-num">{{ row.year }}</span><span class="sr-only">: </span>
             <span class="record-verdict" :class="row.current ? 'text-accent' : 'text-soft'">{{ row.verdict }}</span>
           </div>
 
-          <div :id="`record-goals-${row.year}`" class="record-goals">
+          <span class="sr-only">, </span>
+          <div class="record-goals">
             <div v-for="cell in row.cells" :key="cell.name" class="record-goal">
               <template v-if="cell.goal">
                 <!-- Head spans the tally's own width, so a goal of 5 keeps its count beside its slots. -->
@@ -86,6 +87,7 @@ const rows = computed(() =>
             </div>
           </div>
 
+          <span class="sr-only">, </span>
           <div class="record-shipped">
             <span class="record-shipped-num">{{ row.shipped }} <span class="text-muted">shipped</span></span>
             <!-- Scaled to the best year; the number beside it carries the value. -->
