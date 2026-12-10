@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
+import { extname, join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -48,8 +49,14 @@ function crawlFiles(): Plugin {
       'llms.txt': { type: 'text/plain; charset=utf-8', body: llmsTxt(initialYears, currentYear) },
     }
   }
+  // The SSR build (scripts/prerender.mjs) loads this config too; the crawl
+  // files belong to the client build in dist/, not dist-ssr/.
+  let isSsr = false
   return {
     name: 'crawl-files',
+    configResolved(config) {
+      isSsr = !!config.build.ssr
+    },
     // Site-wide JSON-LD (Person + WebSite) and the social card tags in the
     // served HTML, for crawlers and scrapers that don't run JS; the router
     // swaps in the per-page graph (#31) and card text (#21).
@@ -75,6 +82,7 @@ function crawlFiles(): Plugin {
       })
     },
     generateBundle() {
+      if (isSsr) return
       for (const [fileName, { body }] of Object.entries(files())) {
         this.emitFile({ type: 'asset', fileName, source: body })
       }
@@ -82,9 +90,37 @@ function crawlFiles(): Plugin {
   }
 }
 
+// `vite preview` only: paths with no prerendered file get dist/spa.html, the
+// unrendered shell, the same way Netlify's fallback does (netlify.toml).
+function previewSpaFallback(): Plugin {
+  return {
+    name: 'preview-spa-fallback',
+    configurePreviewServer(server) {
+      const outDir = resolve(server.config.root, server.config.build.outDir)
+      const isFile = (file: string) => existsSync(file) && statSync(file).isFile()
+      server.middlewares.use((req, _res, next) => {
+        if (req.method !== 'GET' || !req.url) return next()
+        let path: string
+        try {
+          path = decodeURIComponent(req.url.split('?')[0])
+        } catch {
+          return next()
+        }
+        if (extname(path)) return next()
+        const rel = path.replace(/^\/+|\/+$/g, '')
+        // Vite's own fallback would send /current to the root index.html, so
+        // point a prerendered route at its file explicitly, as Netlify does.
+        if (isFile(join(outDir, rel, 'index.html'))) req.url = rel ? `/${rel}/index.html` : '/index.html'
+        else if (!isFile(join(outDir, rel))) req.url = '/spa.html'
+        next()
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [dialectThemeInit(), vue(), tailwindcss(), crawlFiles()],
+  plugins: [dialectThemeInit(), vue(), tailwindcss(), crawlFiles(), previewSpaFallback()],
   server: {
     //devpost
     port: 2222,
