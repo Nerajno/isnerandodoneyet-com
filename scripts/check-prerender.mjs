@@ -17,7 +17,14 @@
 //
 // AC75.x labels are issue #75's criteria (privacy page): AC75.2 page copy, AC75.3 head
 // tags and sitemap entry, AC75.4 a footer link to /privacy on every prerendered page.
+//
+// AC54.x labels are issue #54's criteria (Lighthouse fixes, incl. #41's headers):
+// AC54.3 each page links its route CSS in <head> and every local href/src exists,
+// AC54.5 dist/_headers carries the exact security and Cache-Control headers,
+// AC54.7 its script-src hashes equal sha256 of every inline executable script in
+// every dist HTML file. AC54.7 recomputes them here, independently of scripts/headers.mjs.
 
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import process from 'node:process';
@@ -29,7 +36,7 @@ const yearsPath = 'src/data/years.ts';
 const currentYear = new Date().getFullYear();
 
 const failures = new Map(); // AC -> string[]
-const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8', 'AC30.2', 'AC30.3', 'AC30.4', 'AC30.5', 'AC75.2', 'AC75.3', 'AC75.4'];
+const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8', 'AC30.2', 'AC30.3', 'AC30.4', 'AC30.5', 'AC75.2', 'AC75.3', 'AC75.4', 'AC54.3', 'AC54.5', 'AC54.7'];
 for (const ac of ACS) failures.set(ac, []);
 const fail = (ac, msg) => failures.get(ac).push(msg);
 
@@ -308,7 +315,12 @@ if (spa) {
     const a = assets(spa);
     const b = assets(index);
     if (a.js.join() !== b.js.join()) fail('AC8', `spa.html module scripts [${a.js}] != index.html [${b.js}]`);
-    if (a.css.join() !== b.css.join()) fail('AC8', `spa.html stylesheets [${a.css}] != index.html [${b.css}]`);
+    // index.html also links its route CSS (#54, checked under AC54.3); spa.html must
+    // carry the template's entry stylesheets, which every prerendered page shares.
+    const missing = a.css.filter((h) => !b.css.includes(h));
+    if (!a.css.length || missing.length) fail('AC8', `spa.html stylesheets [${a.css}] not all in index.html [${b.css}]`);
+    const extra = b.css.filter((h) => !a.css.includes(h) && !/^\/assets\/[^/]+\.css$/.test(h));
+    if (extra.length) fail('AC8', `index.html links non-asset stylesheets beyond spa.html: [${extra}]`);
   }
 } else fail('AC8', 'spa.html missing');
 if (existsSync(tomlPath)) {
@@ -468,6 +480,130 @@ for (const p of present) {
   if (!footer || !tags(footer[0], 'a').some((t) => attr(t, 'href') === '/privacy'))
     fail('AC75.4', `${p.file}: footer has no <a href="/privacy">`);
 }
+
+// AC54.3: route CSS in each prerendered page's <head>; every local href/src exists
+const ROUTE_CSS = (route) =>
+  route === '/'
+    ? 'AboutPage'
+    : route === '/archives'
+      ? 'ArchivesPage'
+      : route === '/current' || route.startsWith('/year/')
+        ? 'YearBoard'
+        : null;
+const spaCss = spa
+  ? tags(headOf(spa), 'link')
+      .filter((t) => (attr(t, 'rel') || '').toLowerCase() === 'stylesheet')
+      .map((t) => attr(t, 'href'))
+  : [];
+for (const p of present) {
+  const head = headOf(p.html);
+  const css = tags(head, 'link')
+    .filter((t) => (attr(t, 'rel') || '').toLowerCase() === 'stylesheet')
+    .map((t) => attr(t, 'href'));
+  const name = ROUTE_CSS(p.route);
+  if (name && !css.some((h) => new RegExp(`^/assets/${name}-[\\w-]+\\.css$`).test(h)))
+    fail('AC54.3', `${p.file}: no <link rel="stylesheet" href="/assets/${name}-*.css"> in <head>`);
+  const dupes = css.filter((h, i) => css.indexOf(h) !== i);
+  if (dupes.length) fail('AC54.3', `${p.file}: stylesheet linked twice: ${dupes.join(', ')}`);
+  // Route CSS comes after the entry CSS the template links.
+  const lastEntry = Math.max(...spaCss.map((h) => css.indexOf(h)));
+  const routeOnly = css.filter((h) => !spaCss.includes(h));
+  if (routeOnly.some((h) => css.indexOf(h) < lastEntry)) fail('AC54.3', `${p.file}: route CSS linked before the entry CSS`);
+}
+for (const file of walk(distDir)) {
+  const rel = relative(distDir, file);
+  const html = readFileSync(file, 'utf8');
+  const refs = [
+    ...tags(html, 'link').map((t) => attr(t, 'href')),
+    ...tags(html, 'script').map((t) => attr(t, 'src')),
+  ].filter((u) => u && u.startsWith('/') && !u.startsWith('//'));
+  for (const u of refs) {
+    const path = join(distDir, decodeURIComponent(u.split(/[?#]/)[0]));
+    if (!existsSync(path) || !statSync(path).isFile()) fail('AC54.3', `${rel}: links ${u}, which is not in ${distDir}`);
+  }
+}
+
+// AC54.5: dist/_headers present with the exact headers
+const headersTxt = read('_headers');
+const rules = new Map(); // path -> Map(lowercased name -> value[])
+if (headersTxt === null) fail('AC54.5', '_headers missing');
+else {
+  let cur = null;
+  for (const line of headersTxt.split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) {
+      if (rules.has(line.trim())) fail('AC54.5', `_headers: path ${line.trim()} listed twice`);
+      cur = new Map();
+      rules.set(line.trim(), cur);
+      continue;
+    }
+    const m = line.trim().match(/^([^:]+):\s*(.*)$/);
+    if (!cur || !m) {
+      fail('AC54.5', `_headers: cannot parse line "${line}"`);
+      continue;
+    }
+    const key = m[1].trim().toLowerCase();
+    cur.set(key, [...(cur.get(key) || []), m[2].trim()]);
+  }
+  const want = (path, name, value) => {
+    const got = rules.get(path)?.get(name.toLowerCase());
+    if (!got) fail('AC54.5', `_headers: ${path} has no ${name}`);
+    else if (got.length !== 1 || (value instanceof RegExp ? !value.test(got[0]) : got[0] !== value))
+      fail('AC54.5', `_headers: ${path} ${name} is "${got.join(' | ')}", expected ${value}`);
+  };
+  const HASH = String.raw`'sha256-[A-Za-z0-9+/]{43}='`;
+  want(
+    '/*',
+    'Content-Security-Policy',
+    new RegExp(
+      String.raw`^default-src 'self'; script-src 'self'(?: ${HASH})+; style-src 'self' 'unsafe-inline'; img-src 'self' data:; ` +
+        String.raw`font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'$`,
+    ),
+  );
+  want('/*', 'X-Content-Type-Options', 'nosniff');
+  want('/*', 'Referrer-Policy', 'strict-origin-when-cross-origin');
+  want(
+    '/*',
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), magnetometer=(), gyroscope=(), accelerometer=(), midi=()',
+  );
+  want('/*', 'Cross-Origin-Opener-Policy', 'same-origin');
+  want('/*', 'Strict-Transport-Security', 'max-age=31536000');
+  if (/clipboard-write/i.test(rules.get('/*')?.get('permissions-policy')?.join() || ''))
+    fail('AC54.5', '_headers: Permissions-Policy restricts clipboard-write');
+  // Netlify merges same-named headers from overlapping rules: no caching on /*.
+  if (rules.get('/*')?.has('cache-control')) fail('AC54.5', '_headers: /* sets Cache-Control');
+  want('/assets/*', 'Cache-Control', 'public, max-age=31536000, immutable');
+  const htmlPaths = ['/', '/index.html', '/spa.html', ...pages.flatMap((p) => (p.route === '/' ? [] : [p.route, `${p.route}/`]))];
+  for (const path of htmlPaths) want(path, 'Cache-Control', 'public, max-age=0, must-revalidate');
+}
+
+// AC54.7: script-src hashes == sha256 of every inline executable script, recomputed here
+const scriptSrc = (rules.get('/*')?.get('content-security-policy') || [''])[0]
+  .split(';')
+  .map((d) => d.trim())
+  .find((d) => d.startsWith('script-src '));
+const cspHashes = new Set((scriptSrc || '').split(/\s+/).filter((t) => t.startsWith("'sha256-")));
+if (!cspHashes.size) fail('AC54.7', '_headers: no sha256 sources in script-src');
+const seen = new Set();
+for (const file of walk(distDir)) {
+  const rel = relative(distDir, file);
+  const html = readFileSync(file, 'utf8');
+  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    const open = `<script${m[1]}>`;
+    if (attr(open, 'src') !== null) continue;
+    const type = (attr(open, 'type') || '').trim().toLowerCase();
+    if (type === 'application/ld+json' || type === 'application/json') continue;
+    if (!['', 'text/javascript', 'application/javascript', 'module'].includes(type)) {
+      fail('AC54.7', `${rel}: inline <script type="${type}"> is not hashable`);
+      continue;
+    }
+    const h = `'sha256-${createHash('sha256').update(m[2], 'utf8').digest('base64')}'`;
+    seen.add(h);
+    if (!cspHashes.has(h)) fail('AC54.7', `${rel}: inline script ${h} is not in script-src`);
+  }
+}
+for (const h of cspHashes) if (!seen.has(h)) fail('AC54.7', `script-src ${h} matches no inline script in ${distDir}`);
 
 // ── report ───────────────────────────────────────────────────────────────────
 let total = 0;
