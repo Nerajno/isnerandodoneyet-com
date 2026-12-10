@@ -125,4 +125,11 @@ export default defineConfig({
     //devpost
     port: 2222,
   },
+  build: {
+    // dist/.vite/ssr-manifest.json maps each source module to its chunk and CSS,
+    // so the prerender can link a route's CSS in that page's <head> (#54: no
+    // unstyled first paint while the route chunk loads). The prerender reads
+    // it, then deletes dist/.vite.
+    ssrManifest: true,
+  },
 })
