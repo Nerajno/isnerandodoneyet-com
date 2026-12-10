@@ -2,15 +2,11 @@
 import { computed } from 'vue';
 import { useReveal } from '../composables/useReveal';
 import { useProgressStore } from '../stores/progress';
-import { goalStanding, recordFacts } from '../utils/goals';
+import { daysLeftInYear, daysLeftLabel, goalStanding, recordFacts, summarizeYear } from '../utils/goals';
 import { yearAnswer } from '../utils/answers';
 import BuildPrompt from '../components/BuildPrompt.vue';
-// Hero background: self-hosted and resized from the Pexels original (5272px, ~1 MB).
-// It sits blurred under a dark overlay, so 1280px is plenty (#51).
-import heroAvif640 from '../assets/hero-640.avif';
-import heroAvif1280 from '../assets/hero-1280.avif';
-import heroWebp640 from '../assets/hero-640.webp';
-import heroWebp1280 from '../assets/hero-1280.webp';
+import GoalTally from '../components/goals/GoalTally.vue';
+import GoalStatus from '../components/goals/GoalStatus.vue';
 
 useReveal();
 
@@ -42,20 +38,39 @@ const latest = computed(() => {
 });
 
 // Straight answers (#30): question-shaped headings with short, quotable answers,
-// all from the data. Shown only while a year is in progress.
+// all from the data. Shown only while a year is in progress. "Is Nerando done yet?"
+// is answered by the opening section, so it isn't repeated here.
 const thisYear = new Date().getFullYear();
 const currentData = computed(() => progressStore.getYearData(thisYear));
+/**
+ * The opening answer. The year in progress reads "Yes." / "Not yet."; if no
+ * current year is tracked yet, the latest year answers with its goals met.
+ */
+const verdict = computed(() => {
+  const data = currentData.value?.items.length
+    ? currentData.value
+    : [...progressStore.years].sort((a, b) => b.year - a.year).find((y) => y.items.length);
+  if (!data) return null;
+  const current = data.year === thisYear;
+  const { met, goals } = summarizeYear(data.items, data.year);
+  return {
+    year: data.year,
+    current,
+    goals: data.items,
+    answer: current ? (met === goals ? 'Yes.' : 'Not yet.') : `${met} of ${goals} goals met in ${data.year}.`,
+    sentence: yearAnswer(data, current),
+    daysLeft: current ? daysLeftInYear(data.year) : null,
+  };
+});
+
 const answers = computed(() => {
   const data = currentData.value;
   if (!data || !data.items.length) return null;
-  const done = data.items.every((g) => goalStanding(g).state !== 'behind');
   const targets = data.items.map((g) => `${g.total} ${g.title.toLowerCase()}`);
   const targetList = targets.length > 1 ? `${targets.slice(0, -1).join(', ')} and ${targets[targets.length - 1]}` : targets[0];
   const logged = progressStore.years.reduce((sum, y) => sum + y.updates.length, 0);
   const firstYear = Math.min(...progressStore.years.map((y) => y.year));
   return {
-    year: data.year,
-    done: `${done ? 'Yes.' : 'Not yet.'} ${yearAnswer(data, true)}`,
     counts: `A year is done when every goal reaches its target. For ${data.year} that's ${targetList}. Going past a target still counts as met; falling short on any one means the year isn't done.`,
     proof: `Every item on the record links to public proof: the talk's event or slides, the published article, or the project itself. All ${logged} items logged since ${firstYear} have one.`,
   };
@@ -80,51 +95,47 @@ const whyPoints: { title: string; body: string }[] = [
 <template>
   <div>
 
-    <!-- Hero -->
-    <section class="relative overflow-hidden flex items-center justify-center text-center py-32 mb-12 min-h-[60vh]">
-      <picture>
-        <source
-          type="image/avif"
-          :srcset="`${heroAvif640} 640w, ${heroAvif1280} 1280w`"
-          sizes="(min-width: 1280px) 1216px, 100vw"
-        />
-        <img
-          :src="heroWebp1280"
-          :srcset="`${heroWebp640} 640w, ${heroWebp1280} 1280w`"
-          sizes="(min-width: 1280px) 1216px, 100vw"
-          width="1280"
-          height="719"
-          fetchpriority="high"
-          decoding="async"
-          class="absolute inset-0 w-full h-full object-cover scale-110 blur"
-          alt=""
-          aria-hidden="true"
-        />
-      </picture>
+    <div class="max-w-4xl mx-auto px-6">
 
-      <!-- Dark overlay for readability -->
-      <div class="absolute inset-0 bg-black/55" aria-hidden="true"></div>
+    <!-- The answer first: the site's question, answered from the data before anything else. -->
+    <section v-if="verdict" class="pt-6 pb-14" aria-labelledby="verdict-heading">
+      <h1 id="verdict-heading" class="m-0 font-heading text-4xl md:text-6xl font-extrabold leading-[1.05] tracking-[-0.02em] text-strong text-balance">
+        Is Nerando done yet?
+        <span class="block text-accent">{{ verdict.answer }}</span>
+      </h1>
+      <p class="m-0 mt-5 max-w-prose text-soft leading-relaxed">
+        {{ verdict.sentence }}
+        <template v-if="verdict.daysLeft !== null">
+          <strong class="font-bold text-strong">{{ daysLeftLabel(verdict.daysLeft) }}.</strong>
+        </template>
+      </p>
 
-      <!-- Content -->
-      <div class="relative z-10 max-w-3xl mx-auto px-6">
-        <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight drop-shadow-lg font-heading">
-          Progress, Made Public.
-        </h1>
-        <p class="text-xl text-white max-w-2xl mx-auto leading-relaxed drop-shadow mb-8">
-          <strong>IsNerandoDoneYet</strong> is my current personal accountability system built as an example for developers
-          who believe that showing your work is just as important as doing it. This is also what happens when people voluntell you.
-        </p>
-        <router-link
-          to="/current"
-          class="inline-block px-8 py-4 bg-accent hover:bg-accent-hover text-surface font-bold rounded-xl transition-colors shadow-lg"
-        >
-          View Current Progress
-        </router-link>
-      </div>
+      <ul class="mt-8 grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-3 list-none p-0">
+        <li v-for="goal in verdict.goals" :key="goal.category" class="border-t border-surface-strong pt-4">
+          <div class="mb-3 flex items-baseline justify-between gap-3">
+            <span class="font-semibold text-strong">{{ goal.title }}</span>
+            <span class="tabular-nums text-sm text-soft">
+              <span class="font-bold text-strong">{{ goal.completed }}</span> of {{ goal.total }}
+            </span>
+          </div>
+          <GoalTally :total="goal.total" :completed="goal.completed" />
+          <div class="mt-3"><GoalStatus :standing="goalStanding(goal)" /></div>
+        </li>
+      </ul>
+
+      <router-link
+        :to="verdict.current ? '/current' : `/year/${verdict.year}`"
+        class="mt-8 inline-block px-6 py-3 bg-accent hover:bg-accent-hover text-surface font-semibold rounded-xl transition-colors"
+      >
+        See every item on the {{ verdict.year }} board
+      </router-link>
     </section>
 
-    <!-- Rest of page constrained -->
-    <div class="max-w-4xl mx-auto px-6">
+    <!-- What this is -->
+    <p class="text-lg text-soft max-w-2xl leading-relaxed mb-12">
+      <strong class="text-strong">Progress, made public.</strong> IsNerandoDoneYet is my current personal accountability system built as an example for developers
+      who believe that showing your work is just as important as doing it. This is also what happens when people voluntell you.
+    </p>
 
     <!-- Divider -->
     <hr class="border-surface mb-16" />
@@ -222,13 +233,6 @@ const whyPoints: { title: string; body: string }[] = [
     <section v-if="answers" class="mb-16" aria-labelledby="answers-heading" data-reveal>
       <h2 id="answers-heading" class="text-3xl font-bold text-strong mb-8 font-heading">Straight answers.</h2>
       <div class="space-y-8">
-        <div>
-          <h3 class="text-xl font-bold text-strong mb-2">Is Nerando done yet?</h3>
-          <p class="text-soft leading-relaxed mb-0">
-            {{ answers.done }}
-            <router-link to="/current" class="font-semibold">See the {{ answers.year }} board</router-link>.
-          </p>
-        </div>
         <div>
           <h3 class="text-xl font-bold text-strong mb-2">What counts as done?</h3>
           <p class="text-soft leading-relaxed mb-0">{{ answers.counts }}</p>
