@@ -250,7 +250,7 @@ const statusText = computed(() =>
 }
 
 .bp-prompt {
-  @apply m-0 overflow-auto rounded-xl border border-surface bg-surface-alt p-5 text-[0.8rem] leading-relaxed text-body;
+  @apply m-0 overflow-auto rounded-xl border border-surface bg-surface-alt p-5 text-sm leading-relaxed text-body;
   max-height: 26rem;
   white-space: pre-wrap;
   word-break: break-word;

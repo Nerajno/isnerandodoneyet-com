@@ -11,6 +11,8 @@ const props = defineProps<{
   items: TimelineUpdate[];
   /** In the current year open slots are still to fill; in past years they were missed. */
   current?: boolean;
+  /** Tally rows in the board's tallest column, reserved so headers line up side by side. */
+  tallyRows?: number;
 }>();
 
 const headingId = computed(() => `goal-${props.goal.category.toLowerCase()}`);
@@ -60,7 +62,8 @@ const hiddenOnMobile = computed(() => Math.max(cards.value.length - MOBILE_PREVI
         </p>
       </div>
       <GoalTally
-        class="mt-4 mb-3"
+        class="goal-tally mt-4 mb-3"
+        :style="tallyRows ? { '--tally-rows': tallyRows } : undefined"
         :total="goal.total"
         :completed="goal.completed"
         :active="activeSlot"
@@ -143,6 +146,15 @@ const hiddenOnMobile = computed(() => Math.max(cards.value.length - MOBILE_PREVI
   @apply border-b border-surface bg-surface-card p-5;
 }
 
+/* Side by side, every column reserves the tallest tally's rows, so the
+   status pills and item lists start level even when one goal overflows. */
+@media (min-width: 768px) {
+  .goal-tally {
+    min-height: calc(var(--tally-rows, 1) * 1.25rem + (var(--tally-rows, 1) - 1) * 4px);
+    align-content: start;
+  }
+}
+
 .goal-name {
   @apply m-0 text-lg font-bold text-strong;
   letter-spacing: 0;
@@ -206,6 +218,6 @@ a.goal-row:focus-visible {
 
 /* An item with no link doesn't meet the "proof by link" rule: say so on the row. */
 .goal-row-nosource {
-  @apply rounded-sm border border-surface-strong px-1 text-[0.65rem] font-bold tracking-wide text-soft uppercase;
+  @apply rounded-sm border border-surface-strong px-1 text-xs font-bold tracking-wide text-soft uppercase;
 }
 </style>

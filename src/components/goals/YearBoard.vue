@@ -51,6 +51,11 @@ const answer = computed(() => yearAnswer(props.data, !!props.current));
 /** Time left is a fact about the year in progress only; past years show none. */
 const daysLeft = computed(() => (props.current ? daysLeftInYear(props.data.year) : null));
 
+/** Tally rows in the tallest column (ten slots a row), so the columns line up. */
+const tallyRows = computed(() =>
+  Math.max(1, ...goals.value.map((g) => Math.ceil(Math.max(g.total, g.completed) / 10)))
+);
+
 /** Three goals sit in three columns; four go two-up, then four across on wide screens. */
 const gridClass = computed(() =>
   goals.value.length >= 4 ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'
@@ -141,6 +146,7 @@ async function onTabKey(e: KeyboardEvent) {
         :goal="goal"
         :items="itemsFor(goal.category)"
         :current="current"
+        :tally-rows="tallyRows"
       />
     </div>
 

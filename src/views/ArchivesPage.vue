@@ -56,7 +56,7 @@ const rows = computed(() =>
     <ol class="record" aria-label="Years, newest first">
       <li v-for="row in rows" :key="row.year">
         <router-link
-          :to="`/year/${row.year}`"
+          :to="row.current ? '/current' : `/year/${row.year}`"
           class="record-row"
           :aria-label="`${row.year}: ${row.verdict}, ${row.shipped} shipped`"
           :aria-describedby="`record-goals-${row.year}`"
@@ -221,7 +221,7 @@ const rows = computed(() =>
   @apply block h-1.5 overflow-hidden rounded-full bg-surface-alt;
 }
 .record-bar-fill {
-  @apply block h-full rounded-full bg-accent-2;
+  @apply block h-full rounded-full bg-soft;
 }
 
 .record-chevron {
