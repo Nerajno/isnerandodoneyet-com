@@ -131,5 +131,7 @@ export default defineConfig({
     // unstyled first paint while the route chunk loads). The prerender reads
     // it, then deletes dist/.vite.
     ssrManifest: true,
+    // Never inline fonts as data: URIs: the CSP's font-src is 'self' (#41).
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf|eot)(\?.*)?$/i.test(file) ? false : undefined),
   },
 })
