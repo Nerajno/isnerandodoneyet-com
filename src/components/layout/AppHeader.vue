@@ -12,7 +12,8 @@ const inArchives = computed(() => route.path.startsWith('/year/'));
 // Below md the header is fixed over a spacer of its full height, so only the
 // header's own height changes: the page underneath never shifts.
 const headerEl = ref<HTMLElement | null>(null);
-const fullHeight = ref(0);
+/** Null until mounted: SSR and the first client render leave the spacer to its CSS height. */
+const fullHeight = ref<number | null>(null);
 const tucked = ref(false);
 const focusInside = ref(false);
 const linksTucked = computed(() => tucked.value && !focusInside.value);
@@ -28,14 +29,18 @@ function onScroll() {
   frame = requestAnimationFrame(() => {
     frame = 0;
     const y = window.scrollY;
-    if (!phone?.matches || y < fullHeight.value) tucked.value = false;
+    if (!phone?.matches || y < (fullHeight.value ?? 0)) tucked.value = false;
     else if (y > lastY + 4) tucked.value = true;
     else if (y < lastY - 4) tucked.value = false;
     lastY = y;
   });
 }
 
-/** The spacer holds the header's expanded height (its bar's height plus the border). */
+/**
+ * The spacer holds the header's expanded height (its bar's height plus the border).
+ * CSS already sets the expected height, so the inline value only changes layout when
+ * the real height differs (e.g. a wrapped logo or larger user font size).
+ */
 function measure() {
   const bar = headerEl.value?.querySelector<HTMLElement>('.header-bar');
   if (bar) fullHeight.value = bar.offsetHeight + 1;
@@ -64,7 +69,11 @@ onBeforeUnmount(() => {
 
 <template>
   <!-- Phones only: holds the fixed header's full height in the flow. -->
-  <div class="header-spacer" :style="{ height: `${fullHeight}px` }" aria-hidden="true"></div>
+  <div
+    class="header-spacer"
+    :style="fullHeight === null ? undefined : { height: `${fullHeight}px` }"
+    aria-hidden="true"
+  ></div>
 
   <header
     ref="headerEl"
@@ -142,7 +151,11 @@ onBeforeUnmount(() => {
   max-height: 45px;
 }
 
+/* Phones: the prerendered height must match the mounted measure, or main shifts
+   down on hydration (CLS). Row one (logo, theme toggle) and row two (nav links) are
+   each min-h-[44px], plus the header's 1px border-b: 44 + 44 + 1 = 89px. */
 .header-spacer {
+  height: calc(44px * 2 + 1px);
   @apply md:hidden;
 }
 
