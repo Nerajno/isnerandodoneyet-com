@@ -1,6 +1,7 @@
 <template>
   <footer class="bg-surface/80 backdrop-blur-md py-6">
     <div class="max-w-7xl mx-auto px-4 text-center">
+      <p class="text-soft">This site is a work in progress. Things may move, break or change.</p>
       <p class="text-soft">
         © {{ new Date().getFullYear() }} IsNerandoDoneYet •
         <a href="https://github.com/Nerajno/isnerandodoneyet-com" target="_blank" rel="noopener noreferrer"
