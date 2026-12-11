@@ -54,31 +54,17 @@ interface Recommendation {
 
 const timeline: TimelineEntry[] = [
   {
-    year: 2019,
-    title: 'The First Tracker',
-    description:
-      'The initiative launched with a plain HTML file, three goal categories, and a public URL. Four articles shipped — the writing habit that would carry every year after.',
-    highlights: ['4 articles published', 'First public accountability URL', 'Tracker concept proven'],
-  },
-  {
-    year: 2020,
-    title: 'Surviving the Disruption',
-    description:
-      'The pandemic shut down every in-person conference on the calendar. The tracker stayed alive on one article and a stubborn refusal to declare a gap year. It turned out public commitments are hardest — and most useful — when the external environment gives you every excuse to quit.',
-    highlights: ['1 article published', 'Conferences cancelled industry-wide', 'Accountability systems prove their value under disruption'],
-  },
-  {
     year: 2021,
-    title: 'Community Roots',
+    title: 'Voluntold',
     description:
-      'The tracker went quieter on output but the community footprint grew. A Virtual Coffee lightning talk on leveraging developer community marked the first time the initiative\'s philosophy went on stage.',
-    highlights: ['1 article published', 'Virtual Coffee lightning talk', 'Community-first approach solidified'],
+      'The record starts here: one article and a Virtual Coffee lightning talk on leveraging developer community. In December, fimion decided talk was not enough and shipped a one-page site asking "Is Nerando done yet?" The answer, in big letters: NO. A goal list for 2022 followed within hours.',
+    highlights: ['1 article published', 'Virtual Coffee lightning talk', 'fimion ships the first version (Dec 2021)'],
   },
   {
     year: 2022,
     title: 'The Breakout Year',
     description:
-      'Eleven talks completed — past the goal on the hardest category. MagnoliaJS, Refactr, AtlDevCon, ConnectTech, Prairie Dev Con. The tracker became a proof of concept worth forking.',
+      'The first full year on the board, and the year Nerando took over the repo from fimion. Eleven talks completed — past the goal on the hardest category. MagnoliaJS, Refactr, AtlDevCon, ConnectTech, Prairie Dev Con.',
     highlights: ['11/10 talks — first goal met', '2 projects shipped (portfolio + Burble)', '2 articles published', 'First Sessionize & PaperCall profiles live'],
   },
   {
@@ -86,21 +72,21 @@ const timeline: TimelineEntry[] = [
     title: 'Writing Volume',
     description:
       '5 articles published — the writing pace accelerated. Conference work pulled toward the "How !To Be Mentored" talk that would become a recurring keynote thread across future years.',
-    highlights: ['5 articles published', 'ConnectTech talk — Essential People Skills', 'Laid groundwork for the Vue 3 rebuild'],
+    highlights: ['5 articles published', 'ConnectTech talk — Essential People Skills'],
   },
   {
     year: 2024,
     title: 'Rebuilding Momentum',
     description:
-      'A reset year. The Vue 3 rebuild of the tracker launched publicly. Two talks, two articles, two podcast/media appearances — not the numbers, but the infrastructure was now solid.',
-    highlights: ['Vue 3 + Tailwind rebuild shipped', 'Orlando Code Camp + ConnectTech talks', 'Virtual Coffee Podcast appearance', 'GEO writing series began'],
+      'A reset year. Two talks, two articles, two podcast/media appearances — not the numbers, but the habit held.',
+    highlights: ['Orlando Code Camp + ConnectTech talks', 'Virtual Coffee Podcast appearance', 'GEO writing series began'],
   },
   {
     year: 2025,
     title: 'The Speaking Year',
     description:
-      '8 talks across the southeast circuit — DevNexus, 200OK, MagnoliaConf and more. 9 articles including the breakout GEO series. 2 projects shipped: DevelopingDvlpr and IsNerandoDoneYet. Two boilerplates released.',
-    highlights: ['8/10 talks — strongest conference year', '9/10 articles — GEO series broke out', '2 projects shipped', '2 open-source boilerplates released'],
+      '8 talks across the southeast circuit — DevNexus, 200OK, MagnoliaConf and more. 9 articles including the breakout GEO series. 2 projects shipped: DevelopingDvlpr and IsNerandoDoneYet, the Vue 3 rebuild of this tracker.',
+    highlights: ['8/10 talks — strongest conference year', '9/10 articles — GEO series broke out', '2 projects shipped', 'Tracker rebuilt in Vue 3'],
   },
   { year: 2026, title: '', description: '', highlights: [], fromData: true },
 ];
@@ -111,7 +97,7 @@ const implementations: ImplementationCard[] = [
     label: 'No build step required',
     name: 'HTML · CSS · JavaScript',
     description:
-      'The original format. A single HTML file, one JS data object, and a public URL. Three columns — Talks, Projects, Articles — rendered straight from a literal array. No build step, no dependencies, just a browser and a commitment.',
+      'Where it began: in December 2021 fimion shipped a single HTML page with Tailwind and a public URL. This boilerplate keeps that spirit — one HTML file, one JS data object, three columns rendered straight from a literal array. No build step, no dependencies, just a browser and a commitment.',
     cta: 'View V1 Boilerplate',
     href: 'https://github.com/Nerajno/isnerandodoneyet-html',
   },
@@ -120,7 +106,7 @@ const implementations: ImplementationCard[] = [
     label: 'Current stack',
     name: 'Vue 3 · Tailwind CSS',
     description:
-      'The full rebuild, shipped publicly in 2024. The flat-file format had served its purpose but couldn\'t scale to dark mode, typed data, or a component library. Pinia store, Vue Router, and Tailwind v4 — same three-column philosophy, modern infrastructure.',
+      'The full rebuild, started in 2025. The flat-file format had served its purpose but couldn\'t scale to dark mode, typed data, or a component library. Pinia store, Vue Router, and Tailwind v4 — same three-column philosophy, modern infrastructure.',
     cta: 'View V2 Boilerplate',
     href: 'https://github.com/Nerajno/isnerandodoneyet-vue',
   },
@@ -272,7 +258,7 @@ const focusRing =
 
       <!-- SECTION: Origin Story -->
       <section class="mb-16" aria-labelledby="origin-heading" data-reveal>
-        <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">Origin Story</span>
+        <span class="text-xs font-semibold uppercase tracking-widest text-accent mb-2 block">My Villain Origin Story</span>
         <h2 id="origin-heading" class="text-3xl font-bold text-strong mb-6 font-heading">
           It started with a simple question. How is voluntelling good?
         </h2>
@@ -280,24 +266,26 @@ const focusRing =
              fights these explicit colour utilities when the plugin IS present. -->
         <div class="max-w-none space-y-4 text-soft leading-relaxed">
           <p>
-            Private goals are easy to abandon, it's also way more fun when your friends tell you to back up all you talk of doing stuff.  When only you know the target, you can quietly
-            move it — redefine "done," extend the deadline, or just stop counting. The tracker
-            started with a simple technical hypothesis: if the commitments are public, the cost of quitting
-            goes up. It is also a place to practice getting over the fear of failing in public. A URL anybody can visit is a low-tech forcing function.
+            Private goals are easy to abandon. When only you know the target, you can quietly move it —
+            redefine "done," extend the deadline, or just stop counting. It's also way more fun when your
+            friends make you back up all that talk of doing stuff.
           </p>
           <p>
-            Version one was a single HTML file with three columns/divisions — Talks, Projects, Articles —
-            and a shared link. No framework, no build step, no database. The accountability came
-            from the URL itself. When other developers could see the numbers in real time, the
-            numbers started moving.
+            In December 2021 my friend
+            <a href="https://github.com/fimion" class="text-accent underline underline-offset-2">fimion</a>
+            got tired of hearing about my goals, voluntold me, and built the first version in a day:
+            one HTML page asking "Is Nerando done yet?" with the answer in big letters — NO. A list of
+            goals for 2022 and some Tailwind followed within hours. The hypothesis was simple: if the
+            commitments are public, the cost of quitting goes up. A URL anybody can visit is a low-tech
+            forcing function, and a place to practice failing in public.
           </p>
           <p>
-            By 2024 the stack had outgrown a flat file and an attempt was made for a rebuild. This rebuild landed on Vue 3, Tailwind CSS,
-            and a typed data layer that could grow with the goals. The philosophy stayed identical. Scope creep became a thing and a lesson learnt.
+            In April 2022 I took over the repo and started keeping the numbers myself. It stayed a flat
+            file until 2025, when it outgrew that and I rebuilt it on Vue 3, Tailwind CSS and
+            a typed data layer that could grow with the goals. Scope creep became a thing and a lesson
+            learnt. The philosophy stayed identical: did you do the things you said you would do?
           </p>
           <p>
-            This current version has outgrown the previous stack, that had outgrown a flat file. This rebuild landed on Vue 3, Tailwind CSS,
-            and a typed data layer that could grow with the goals. The philosophy stayed identical, did you do the things you said you would do?
             {{ toWord(boilerplateCount).replace(/^\w/, (c) => c.toUpperCase()) }} boilerplates now
             exist so any developer can fork the system and run their own version — same structure,
             their own commitments.

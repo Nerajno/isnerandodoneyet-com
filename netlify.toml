@@ -5,6 +5,18 @@
 
 # Node version: .nvmrc, shared with CI (#35).
 
+# The record starts in 2021; 2019 and 2020 pages were removed. Keep old links
+# working. These must come before the catch-all: Netlify uses the first match.
+[[redirects]]
+  from = "/year/2019"
+  to = "/archives"
+  status = 301
+
+[[redirects]]
+  from = "/year/2020"
+  to = "/archives"
+  status = 301
+
 # SPA fallback (#28): Netlify serves real files first, so assets and every
 # prerendered page (dist/<route>/index.html, written by scripts/prerender.mjs)
 # load as static HTML. Anything else gets spa.html, the unrendered app shell,

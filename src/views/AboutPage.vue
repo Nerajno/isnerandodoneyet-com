@@ -250,7 +250,7 @@ const whyPoints: { title: string; body: string }[] = [
         {{ yearsWord }} years of shipping in public ~ ish.
       </h2>
       <p class="text-soft leading-relaxed mb-8 max-w-2xl">
-        What started in 2019 as a single HTML file, a list of goals and a prank has grown into a full Vue 3
+        What started in 2021 as a one-page prank by fimion — a single HTML file and a list of goals — has grown into a full Vue 3
         application, two open-source boilerplates, and a living record of talks given, projects
         shipped, and articles published — year over year, gaps included.
       </p>
@@ -258,12 +258,12 @@ const whyPoints: { title: string; body: string }[] = [
       <!-- Snapshot cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
         <div class="bg-surface-card rounded-xl p-6 shadow-sm border border-surface">
-          <p class="text-2xl font-black text-accent mb-1">2019</p>
+          <p class="text-2xl font-black text-accent mb-1">2021</p>
           <p class="font-semibold text-strong mb-1">The first tracker.</p>
-          <p class="text-sm text-soft">A plain HTML file, three goals, and a public URL (in a then crappy version of Tailwind CSS). The idea proved itself in year one.</p>
+          <p class="text-sm text-soft">fimion voluntold me with a plain HTML page, a goal list, and a public URL (in a then crappy version of Tailwind CSS). The answer was NO.</p>
         </div>
         <div class="bg-surface-card rounded-xl p-6 shadow-sm border border-surface">
-          <p class="text-2xl font-black text-accent mb-1">2023</p>
+          <p class="text-2xl font-black text-accent mb-1">2025</p>
           <p class="font-semibold text-strong mb-1">The rebuild.</p>
           <p class="text-sm text-soft">Vue 3, Tailwind, and Pinia replaced the static file. The tracker became a product.</p>
         </div>
