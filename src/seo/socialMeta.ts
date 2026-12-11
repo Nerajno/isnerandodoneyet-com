@@ -7,7 +7,7 @@ export const OG_IMAGE = {
   url: `${SITE_URL}/og-image.png`,
   width: 1200,
   height: 630,
-  alt: "IsNerandoDoneYet: Is Nerando done yet? Nerando Johnson's public goals since 2019, every talk, article and project linked to proof.",
+  alt: "IsNerandoDoneYet: Is Nerando done yet? Nerando Johnson's public goals since 2021, every talk, article and project linked to proof.",
 };
 
 /** og:* tags use the `property` attribute, twitter:* use `name`. */

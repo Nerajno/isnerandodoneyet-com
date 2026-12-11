@@ -74,7 +74,7 @@ export function pageMeta(path: string, years: YearlyData[], currentYear: number)
     return {
       title: brand('History: how the tracker started and grew'),
       description:
-        `How ${SITE_NAME} started in ${first} as a single HTML file and grew into ` +
+        `How ${SITE_NAME} started in ${first} as a one-page prank by fimion and grew into ` +
         `${PERSON}'s public, proof-linked goal tracker.`,
       canonical: '/history',
       noindex: false,
