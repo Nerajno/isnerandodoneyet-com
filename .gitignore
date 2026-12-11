@@ -35,3 +35,7 @@ node-compile-cache
 .claude/*
 !.claude/skills/
 .claude/skills/impeccable/scripts/bin/
+
+# Local agent tool output (screenshots, snapshots, logs, design reviews)
+.playwright-mcp/
+.impeccable/
