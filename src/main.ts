@@ -1,21 +1,15 @@
-import { createApp } from 'vue';
-import App from './App.vue';
-import router from './router';
-import './assets/main.css';
-import { createPinia } from 'pinia';
+import { createWebHistory } from 'vue-router';
+import { createApp } from './app';
+import { installMetaHooks } from './router';
+import './style.css';
 
-// Category colors for global injection
-const categoryColors = {
-  talks: '#3B82F6', // blue-500
-  projects: '#10B981', // emerald-500
-  articles: '#F59E0B', // amber-500
-};
+// Prerendered pages arrive with markup in #app: hydrate those, mount fresh otherwise (dev).
+// The prerender ignores the query (e.g. ?view=log), so a URL with one mounts fresh instead.
+const el = document.getElementById('app')!;
+const hydrate = el.firstElementChild !== null && window.location.search === '';
+const { app, router } = createApp({ ssr: hydrate, history: createWebHistory() });
+installMetaHooks(router);
 
-const app = createApp(App);
-
-// Provide global values
-app.provide('categoryColors', categoryColors);
-
-app.use(router);
-app.use(createPinia());
-app.mount('#app');
+// Mount once the first route's lazy chunk has resolved, so the first paint
+// already holds the page and nothing (the footer) jumps when it arrives (#49).
+router.isReady().then(() => app.mount('#app'));

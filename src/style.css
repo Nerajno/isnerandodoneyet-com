@@ -1,451 +1,205 @@
-:root {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  line-height: 1.6;
-  font-weight: 400;
-  color-scheme: light dark;
+@import "tailwindcss";
 
-  /* Light mode color palette - Modern, vibrant blues */
-  --color-text: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #94a3b8;
-  --color-bg: #ffffff;
-  --color-bg-secondary: #f8fafc;
-  --color-bg-tertiary: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-border-light: #f1f5f9;
-  --color-accent: #3b82f6;
-  --color-accent-hover: #2563eb;
-  --color-accent-light: #dbeafe;
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
+/* Design source of truth: @nerajno/dialects (surface "build", set in index.html).
+   fonts.css must come before tokens.css. utilities.css is skipped: the
+   Tailwind v4 wiring below gives the same class names plus variants. */
+@import "@nerajno/dialects/fonts.css";
+@import "@nerajno/dialects/tokens.css";
 
-  /* Spacing scale */
-  --spacing-xs: 0.25rem;
-  --spacing-sm: 0.5rem;
-  --spacing-md: 1rem;
-  --spacing-lg: 1.5rem;
-  --spacing-xl: 2rem;
-  --spacing-2xl: 3rem;
+/* dark: utilities follow the theme toggle's .dark class, not the OS setting */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  /* Border radius scale */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-full: 9999px;
-
-  /* Shadow system */
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
-
-  /* Font rendering optimizations */
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  /* Apply light mode colors */
-  color: var(--color-text);
-  background-color: var(--color-bg);
+/* ── Dialect tokens → Tailwind v4 ──────────────────────────────
+   Mirrors @nerajno/dialects/tailwind-preset.cjs (Tailwind v3 only).
+   `inline` makes utilities reference the dialect variables directly,
+   so they follow surface and light/dark changes at runtime.
+   Fonts, radius and shadows need no mapping: tokens.css sets
+   --font-sans/--font-mono/--font-display, --radius-* and --shadow-*
+   unlayered, which overrides Tailwind's layered defaults. */
+/* Type floor: the build surface scales the root to 87.5% (14px), which put
+   Tailwind's text-xs at 10.5px. Small UI text never goes under 12px. */
+@theme {
+  --text-xs: max(0.75rem, 12px);
 }
 
-* {
-  box-sizing: border-box;
+@theme inline {
+  --color-surface: var(--bg);
+  --color-surface-alt: var(--bg-alt);
+  --color-surface-card: var(--bg-card);
+  --color-surface-strong: var(--border-strong);
+  --color-elevated: var(--bg-elevated);
+  --color-strong: var(--text-strong);
+  --color-body: var(--text-body);
+  --color-soft: var(--text-soft);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
+  --color-accent-2-soft: var(--accent-2-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-on-success: var(--on-success);
+  --color-on-warning: var(--on-warning);
+  --color-on-danger: var(--on-danger);
+  --color-on-info: var(--on-info);
+  --shadow-card: var(--shadow-md);
+  --shadow-card-lg: var(--shadow-lg);
 }
 
-a {
-  font-weight: 500;
-  color: var(--color-accent);
-  text-decoration: none;
-  transition: all 0.2s ease;
-  position: relative;
+/* Preset parity: border-surface* use the border tokens, not the background */
+@utility border-surface { border-color: var(--border); }
+@utility border-surface-strong { border-color: var(--border-strong); }
+@utility font-body { font-family: var(--font-body); }
+@utility font-heading { font-family: var(--font-heading); }
+
+/* ── Scroll-reveal motion ────────────────────────────────────── */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-a:hover {
-  color: var(--color-accent-hover);
+[data-reveal] {
+  opacity: 0;
 }
 
-a:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+[data-reveal].revealed {
+  animation: reveal-up 0.6s cubic-bezier(0.21, 0.98, 0.35, 1) forwards;
 }
 
-/* Modern link underline effect */
-a:not(.btn):hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+/* Stagger: each sibling gets slightly delayed */
+[data-reveal].revealed:nth-child(2) { animation-delay: 0.05s; }
+[data-reveal].revealed:nth-child(3) { animation-delay: 0.1s; }
+[data-reveal].revealed:nth-child(4) { animation-delay: 0.15s; }
+[data-reveal].revealed:nth-child(5) { animation-delay: 0.2s; }
+[data-reveal].revealed:nth-child(6) { animation-delay: 0.25s; }
+
+/* Theme switch fade (#53): colors animate only while the theme store has
+   .theme-transition on <html> (about 250ms after a toggle), never on load
+   or hover. It also outranks components' own transition-colors for that
+   moment, so everything fades together. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease,
+      fill 200ms ease, stroke 200ms ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
 }
 
-body {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 320px;
-  min-height: 100vh;
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  transition: background-color 0.3s ease, color 0.3s ease;
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+  }
+  [data-reveal].revealed {
+    animation: none;
+  }
 }
 
-h1, h2, h3, h4, h5, h6 {
-  color: var(--color-text);
-  font-weight: 600;
-  line-height: 1.2;
-  margin-top: 0;
-  transition: color 0.3s ease;
-}
+/* ============================================================
+   Base styles
+   Colors, fonts, radius and shadows all come from @nerajno/dialects.
+   Use the dialect tokens directly (never an alias set on :root), so a
+   `.dark` subtree such as an always-dark panel re-resolves them.
+   Everything sits in @layer base so Tailwind utilities override it.
+   ============================================================ */
 
-h1 {
-  font-size: 2.25rem;
-  letter-spacing: -0.025em;
-  margin-bottom: var(--spacing-lg);
-}
-
-h2 {
-  font-size: 1.875rem;
-  letter-spacing: -0.025em;
-  margin-bottom: var(--spacing-md);
-}
-
-h3 {
-  font-size: 1.5rem;
-  margin-bottom: var(--spacing-md);
-}
-
-p {
-  margin-bottom: var(--spacing-md);
-  color: var(--color-text-secondary);
-  line-height: 1.7;
-}
-
-/* Modern button styles */
-button, .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  border-radius: var(--radius-lg);
-  border: 1px solid transparent;
-  padding: 0.625rem 1.25rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: var(--color-accent);
-  color: white;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: var(--shadow-sm);
-  text-decoration: none;
-}
-
-button:hover, .btn:hover {
-  background-color: var(--color-accent-hover);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
-}
-
-button:active, .btn:active {
-  transform: translateY(0);
-  box-shadow: var(--shadow-sm);
-}
-
-button:focus, button:focus-visible,
-.btn:focus, .btn:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-button:disabled, .btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-/* Button variants */
-.btn-secondary {
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text);
-  border-color: var(--color-border);
-}
-
-.btn-secondary:hover {
-  background-color: var(--color-bg-tertiary);
-  border-color: var(--color-accent);
-}
-
-.btn-outline {
-  background-color: transparent;
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-.btn-outline:hover {
-  background-color: var(--color-accent);
-  color: white;
-}
-
-/* Modern card component */
-.card {
-  padding: var(--spacing-xl);
-  background-color: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-sm);
-  transition: all 0.3s ease;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-  border-color: var(--color-border-light);
-}
-
-.card-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--color-text);
-  margin-bottom: var(--spacing-sm);
-}
-
-.card-description {
-  color: var(--color-text-secondary);
-  font-size: 0.875rem;
-  line-height: 1.6;
-}
-
-/* Container/Layout */
-#app {
-  width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: var(--spacing-xl);
-  text-align: center;
-  background-color: var(--color-bg);
-  transition: background-color 0.3s ease;
-}
-
-.container {
-  width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 var(--spacing-lg);
-}
-
-.container-narrow {
-  max-width: 768px;
-}
-
-/* Prose/Content styles */
-.prose {
-  color: var(--color-text-secondary);
-  line-height: 1.7;
-}
-
-.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
-  color: var(--color-text);
-  font-weight: 600;
-  margin-top: var(--spacing-xl);
-  margin-bottom: var(--spacing-md);
-}
-
-.prose p {
-  margin-bottom: var(--spacing-lg);
-}
-
-.prose a {
-  color: var(--color-accent);
-  font-weight: 500;
-}
-
-.prose a:hover {
-  color: var(--color-accent-hover);
-}
-
-.prose strong {
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.prose code {
-  background-color: var(--color-bg-secondary);
-  color: var(--color-accent);
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.875em;
-  font-weight: 500;
-}
-
-.prose ul, .prose ol {
-  padding-left: var(--spacing-xl);
-  margin-bottom: var(--spacing-lg);
-}
-
-.prose li {
-  margin-bottom: var(--spacing-sm);
-}
-
-/* Badge component */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  border-radius: var(--radius-full);
-  background-color: var(--color-accent-light);
-  color: var(--color-accent);
-}
-
-.badge-success {
-  background-color: #d1fae5;
-  color: var(--color-success);
-}
-
-.badge-warning {
-  background-color: #fef3c7;
-  color: var(--color-warning);
-}
-
-/* Custom scrollbar styles */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-sm);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: var(--radius-sm);
-  border: 2px solid var(--color-bg-secondary);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent);
-}
-
-/* Selection styling */
-::selection {
-  background-color: var(--color-accent-light);
-  color: var(--color-accent);
-}
-
-/* Focus visible styles for accessibility */
-*:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-/* Utility classes */
-.text-center { text-align: center; }
-.text-left { text-align: left; }
-.text-right { text-align: right; }
-
-.flex { display: flex; }
-.flex-col { flex-direction: column; }
-.items-center { align-items: center; }
-.justify-center { justify-content: center; }
-.gap-sm { gap: var(--spacing-sm); }
-.gap-md { gap: var(--spacing-md); }
-.gap-lg { gap: var(--spacing-lg); }
-
-.mt-sm { margin-top: var(--spacing-sm); }
-.mt-md { margin-top: var(--spacing-md); }
-.mt-lg { margin-top: var(--spacing-lg); }
-.mb-sm { margin-bottom: var(--spacing-sm); }
-.mb-md { margin-bottom: var(--spacing-md); }
-.mb-lg { margin-bottom: var(--spacing-lg); }
-
-/* Dark mode styles */
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    /* Dark mode color variables */
-    --color-text: #f8fafc;
-    --color-text-secondary: #cbd5e1;
-    --color-text-muted: #64748b;
-    --color-bg: #0f172a;
-    --color-bg-secondary: #1e293b;
-    --color-bg-tertiary: #334155;
-    --color-border: #334155;
-    --color-border-light: #475569;
-    --color-accent: #60a5fa;
-    --color-accent-hover: #3b82f6;
-    --color-accent-light: #1e3a8a;
-    --color-success: #34d399;
-    --color-warning: #fbbf24;
-    --color-error: #f87171;
-
-    /* Adjusted shadows for dark mode */
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.3);
-    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.4);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    font-weight: 400;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-}
 
-/* Manual dark mode class override */
-.dark {
-  --color-text: #f8fafc;
-  --color-text-secondary: #cbd5e1;
-  --color-text-muted: #64748b;
-  --color-bg: #0f172a;
-  --color-bg-secondary: #1e293b;
-  --color-bg-tertiary: #334155;
-  --color-border: #334155;
-  --color-border-light: #475569;
-  --color-accent: #60a5fa;
-  --color-accent-hover: #3b82f6;
-  --color-accent-light: #1e3a8a;
-  --color-success: #34d399;
-  --color-warning: #fbbf24;
-  --color-error: #f87171;
-}
+  /* FOUC guard: hidden until theme-init sets a theme class */
+  html:not(.light):not(.dark) { visibility: hidden; }
+  html.dark  { color-scheme: dark; }
+  html.light { color-scheme: light; }
 
-/* Light mode class override */
-.light {
-  --color-text: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #94a3b8;
-  --color-bg: #ffffff;
-  --color-bg-secondary: #f8fafc;
-  --color-bg-tertiary: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-border-light: #f1f5f9;
-  --color-accent: #3b82f6;
-  --color-accent-hover: #2563eb;
-  --color-accent-light: #dbeafe;
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
-}
-
-/* Responsive utilities */
-@media (max-width: 640px) {
-  h1 { font-size: 1.875rem; }
-  h2 { font-size: 1.5rem; }
-  h3 { font-size: 1.25rem; }
-  
-  #app, .container {
-    padding: var(--spacing-md);
+  body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 320px;
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--text-body);
   }
-  
-  .card {
-    padding: var(--spacing-lg);
-  }
-}
 
-@media (min-width: 641px) and (max-width: 1024px) {
-  #app, .container {
-    padding: var(--spacing-lg);
+  #app { width: 100%; margin: 0; padding: 0; }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--text-strong);
+    font-weight: 600;
+    line-height: 1.2;
+    margin-top: 0;
+  }
+  h1 { font-size: 2.25rem; letter-spacing: -0.025em; margin-bottom: 1.5rem; }
+  h2 { font-size: 1.875rem; letter-spacing: -0.025em; margin-bottom: 1rem; }
+  h3 { font-size: 1.5rem; margin-bottom: 1rem; }
+
+  p {
+    margin-bottom: 1rem;
+    color: var(--text-soft);
+    line-height: 1.7;
+  }
+
+  /* Links and focus use --accent (dialect rule: links, buttons, focus) */
+  a {
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  a:hover { color: var(--accent-hover); }
+  a:not([class*="bg-"]):hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  button { font-family: inherit; cursor: pointer; }
+
+  *:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  ::selection { background-color: var(--accent-2-soft); color: var(--text-strong); }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg-alt); }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--radius-sm); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 1.875rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
   }
 }
