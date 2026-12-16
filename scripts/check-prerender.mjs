@@ -12,7 +12,8 @@
 // and whitespace collapsed. The comparison is case-sensitive.
 //
 // AC30.x labels are issue #30's criteria (SEO basics): AC30.2 "Last updated" dates,
-// AC30.3 one brand name, AC30.4 unique titles across every HTML file, AC30.5 crawl files.
+// AC30.3 one brand name, AC30.4 unique titles across every HTML file, AC30.5 crawl files,
+// AC30.6 the 301 from /year/<current year> to /current in dist/_redirects.
 // The expected "Last updated" date mirrors lastUpdated/lastUpdatedIso in src/utils/answers.ts.
 //
 // AC75.x labels are issue #75's criteria (privacy page): AC75.2 page copy, AC75.3 head
@@ -37,7 +38,7 @@ const yearsPath = 'src/data/years.ts';
 const currentYear = new Date().getFullYear();
 
 const failures = new Map(); // AC -> string[]
-const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8', 'AC30.2', 'AC30.3', 'AC30.4', 'AC30.5', 'AC75.2', 'AC75.3', 'AC75.4', 'AC54.3', 'AC54.5', 'AC54.6', 'AC54.7'];
+const ACS = ['AC1', 'AC3', 'AC4', 'AC5', 'AC6', 'AC7', 'AC8', 'AC30.2', 'AC30.3', 'AC30.4', 'AC30.5', 'AC30.6', 'AC75.2', 'AC75.3', 'AC75.4', 'AC54.3', 'AC54.5', 'AC54.6', 'AC54.7'];
 for (const ac of ACS) failures.set(ac, []);
 const fail = (ac, msg) => failures.get(ac).push(msg);
 
@@ -329,6 +330,14 @@ if (existsSync(tomlPath)) {
   if (!/to\s*=\s*"\/spa\.html"/.test(toml)) fail('AC8', `${tomlPath}: no to = "/spa.html"`);
   if (!/status\s*=\s*200\b/.test(toml)) fail('AC8', `${tomlPath}: no status = 200`);
 } else fail('AC8', `${tomlPath} missing`);
+
+// AC30.6: the year in progress isn't prerendered at /year/<current>; Netlify must 301 it to /current
+const redirects = read('_redirects');
+if (!redirects) fail('AC30.6', '_redirects missing');
+else if (!new RegExp(`^/year/${currentYear}\\s+/current\\s+301\\s*$`, 'm').test(redirects))
+  fail('AC30.6', `_redirects: no "/year/${currentYear} /current 301" line`);
+if (existsSync(join(distDir, 'year', String(currentYear), 'index.html')))
+  fail('AC30.6', `year/${currentYear}/index.html exists: a static file would shadow the redirect`);
 
 // AC30.2: "Last updated <time datetime=…>" on /current and every year page, from the data
 for (const p of present.filter((x) => x.route === '/current' || x.data)) {
