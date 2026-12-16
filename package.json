@@ -9,7 +9,8 @@
     "build": "vue-tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
-    "typecheck": "vue-tsc -b"
+    "typecheck": "vue-tsc -b",
+    "check:prerender": "node scripts/check-prerender.mjs"
   },
   "dependencies": {
     "@nerajno/dialects": "github:Nerajno/dvlpr-dialects#v0.2.0",
