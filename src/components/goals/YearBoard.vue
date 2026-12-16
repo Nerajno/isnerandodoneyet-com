@@ -108,8 +108,9 @@ async function onTabKey(e: KeyboardEvent) {
             <strong v-if="clause.state === 'behind'" class="font-bold text-strong">{{ clause.text }}</strong>
             <template v-else>{{ clause.text }}</template>
           </template>
+          <!-- The prerendered count is from build day; the browser shows today's (#54). -->
           <template v-if="daysLeft !== null">
-            · <strong class="font-bold text-strong">{{ daysLeftLabel(daysLeft) }}</strong>
+            · <strong class="font-bold text-strong" data-allow-mismatch="text">{{ daysLeftLabel(daysLeft) }}</strong>
           </template>
         </p>
         <p class="m-0 mt-1 max-w-prose text-sm text-soft">{{ answer }}</p>

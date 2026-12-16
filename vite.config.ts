@@ -41,6 +41,13 @@ function dialectThemeInit(): Plugin {
 // sitemap.xml and llms.txt, generated from src/data/years.ts at build (and
 // served the same way in dev), so they always match the record (#30).
 // robots.txt is static, in public/.
+// _redirects sends /year/<current year> to /current with a 301: the year in
+// progress isn't prerendered there, so without it crawlers get the SPA shell
+// with the default head and no canonical (#30). Netlify applies _redirects
+// before netlify.toml's rules. Written at build, so it moves on with the year
+// at the first build after Jan 1.
+const currentYearRedirect = (year: number) => `/year/${year}  /current  301\n`
+
 function crawlFiles(): Plugin {
   const files = () => {
     const currentYear = new Date().getFullYear()
@@ -86,19 +93,25 @@ function crawlFiles(): Plugin {
       for (const [fileName, { body }] of Object.entries(files())) {
         this.emitFile({ type: 'asset', fileName, source: body })
       }
+      this.emitFile({
+        type: 'asset',
+        fileName: '_redirects',
+        source: `# Generated at build (vite.config.ts, #30).\n${currentYearRedirect(new Date().getFullYear())}`,
+      })
     },
   }
 }
 
 // `vite preview` only: paths with no prerendered file get dist/spa.html, the
 // unrendered shell, the same way Netlify's fallback does (netlify.toml).
+// /year/<current year> gets the same 301 to /current as dist/_redirects.
 function previewSpaFallback(): Plugin {
   return {
     name: 'preview-spa-fallback',
     configurePreviewServer(server) {
       const outDir = resolve(server.config.root, server.config.build.outDir)
       const isFile = (file: string) => existsSync(file) && statSync(file).isFile()
-      server.middlewares.use((req, _res, next) => {
+      server.middlewares.use((req, res, next) => {
         if (req.method !== 'GET' || !req.url) return next()
         let path: string
         try {
@@ -108,6 +121,11 @@ function previewSpaFallback(): Plugin {
         }
         if (extname(path)) return next()
         const rel = path.replace(/^\/+|\/+$/g, '')
+        if (rel === `year/${new Date().getFullYear()}`) {
+          res.statusCode = 301
+          res.setHeader('Location', '/current')
+          return res.end()
+        }
         // Vite's own fallback would send /current to the root index.html, so
         // point a prerendered route at its file explicitly, as Netlify does.
         if (isFile(join(outDir, rel, 'index.html'))) req.url = rel ? `/${rel}/index.html` : '/index.html'
