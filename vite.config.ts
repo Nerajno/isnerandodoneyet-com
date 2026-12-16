@@ -46,7 +46,7 @@ function dialectThemeInit(): Plugin {
 // with the default head and no canonical (#30). Netlify applies _redirects
 // before netlify.toml's rules. Written at build, so it moves on with the year
 // at the first build after Jan 1.
-const currentYearRedirect = (year: number) => `/year/${year}  /current  302\n`
+const currentYearRedirect = (year: number) => `/year/${year}  /current  301\n`
 
 function crawlFiles(): Plugin {
   const files = () => {
