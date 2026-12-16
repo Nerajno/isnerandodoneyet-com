@@ -105,8 +105,9 @@ const whyPoints: { title: string; body: string }[] = [
       </h1>
       <p class="m-0 mt-5 max-w-prose text-soft leading-relaxed">
         {{ verdict.sentence }}
+        <!-- The prerendered count is from build day; the browser shows today's (#54). -->
         <template v-if="verdict.daysLeft !== null">
-          <strong class="font-bold text-strong">{{ daysLeftLabel(verdict.daysLeft) }}.</strong>
+          <strong class="font-bold text-strong" data-allow-mismatch="text">{{ daysLeftLabel(verdict.daysLeft) }}.</strong>
         </template>
       </p>
 
