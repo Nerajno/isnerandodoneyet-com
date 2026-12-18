@@ -1,6 +1,8 @@
 # Typecheck, lint and build on every PR and every push to main (#35), so a
-# broken build can't merge and stop Netlify from deploying. Node comes from
-# .nvmrc, the same file Netlify reads.
+# broken build can't merge and stop Netlify from deploying. Then the prerender
+# checks (#89) verify the built dist/. Node comes from .nvmrc, the same file
+# Netlify reads. The job name stays "Typecheck, lint, build": status checks
+# match on it.
 name: CI
 
 on:
@@ -32,3 +34,5 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Prerender checks
+        run: npm run check:prerender

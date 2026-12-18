@@ -623,12 +623,22 @@ export const initialYears: YearlyData[] = [
   {
     year: 2023,
     items: [
-      { total: 10, completed: 1, title: 'Talks', category: 'Talks' },
+      { total: 10, completed: 2, title: 'Talks', category: 'Talks' },
       { total: 10, completed: 0, title: 'Projects', category: 'Projects' },
       { total: 10, completed: 5, title: 'Articles', category: 'Articles' },
     ],
     updates: [
-      // TALKS - 1 completed
+      // TALKS - 2 completed
+      {
+        date: 'April 2023',
+        text: 'Tackling 10 Tech Terrors || Software Developers: Continuous Learning Community (KittLabs)',
+        category: 'Talks',
+        year: 2023,
+        link: {
+          url: 'https://docs.google.com/presentation/d/1k3z4L9VTocWjeiEyCoE6c3T9FCf95pTwXqhvaST6lBg/edit?usp=sharing',
+          text: 'Tackling 10 Tech Terrors || KittLabs',
+        },
+      },
       {
         date: 'October 2023',
         text: 'This is a Technical Talk - Essential People Skills for Developers || ConnectTech 2023',
