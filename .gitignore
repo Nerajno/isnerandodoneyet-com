@@ -39,3 +39,10 @@ node-compile-cache
 # Local agent tool output (screenshots, snapshots, logs, design reviews)
 .playwright-mcp/
 .impeccable/
+
+# Lighthouse JSON reports from ad-hoc audit runs; they were committed by
+# mistake once (ff749f25). Keep reports outside the repo.
+/e.json
+/l.json
+/lh.json
+/lighthouse*.json
