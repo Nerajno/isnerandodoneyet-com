@@ -79,6 +79,7 @@ onBeforeUnmount(() => {
     ref="headerEl"
     class="app-header"
     :class="{ 'is-tucked': linksTucked }"
+    :style="fullHeight === null ? undefined : { '--header-full': `${fullHeight}px` }"
     @focusin="focusInside = true"
     @focusout="focusInside = false"
   >
@@ -143,7 +144,8 @@ onBeforeUnmount(() => {
 .app-header {
   @apply fixed inset-x-0 top-0 z-50 overflow-hidden border-b border-surface bg-surface;
   @apply md:sticky;
-  max-height: 200px;
+  /* The measured height, so larger text or a wrapped row is never cut off. */
+  max-height: var(--header-full, 200px);
   transition: max-height var(--transition-normal) ease-out;
 }
 /* Tucked (phones, scrolling down): only the logo row stays. */
@@ -170,7 +172,9 @@ onBeforeUnmount(() => {
 .logo {
   @apply order-1 inline-flex min-h-[44px] items-center gap-2 text-lg font-bold tracking-tight text-strong;
   @apply transition-[color] hover:text-accent;
-  @apply min-w-0 shrink-0;
+  /* Wraps instead of overflowing when text is enlarged. */
+  @apply min-w-0 max-w-full flex-wrap;
+  overflow-wrap: anywhere;
   text-decoration: none;
 }
 .logo-mark {
@@ -179,11 +183,13 @@ onBeforeUnmount(() => {
 /* Version tag beside the wordmark; stays muted when the wordmark hovers orange. */
 .logo-version {
   @apply shrink-0 whitespace-nowrap rounded-full bg-surface-alt px-2 py-0.5 font-mono text-xs font-bold tracking-normal text-soft;
+  /* No room beside the toggle on the narrowest phones. */
+  @apply max-[359px]:hidden;
 }
 
 /* ── Nav ──────────────────────────────────────────────── */
 .main-nav {
-  @apply order-3 flex w-full items-center justify-between gap-x-2;
+  @apply order-3 flex w-full flex-wrap items-center justify-between gap-x-2;
   @apply md:order-2 md:w-auto md:justify-start md:gap-8;
 }
 

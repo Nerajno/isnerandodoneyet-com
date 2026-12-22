@@ -129,7 +129,7 @@ async function onTabKey(e: KeyboardEvent) {
           role="tab"
           class="view-tab"
           :aria-selected="view === v.id"
-          :aria-controls="`panel-${v.id}`"
+          :aria-controls="view === v.id ? `panel-${v.id}` : undefined"
           :tabindex="view === v.id ? 0 : -1"
           @click="selectView(v.id)"
           @keydown="onTabKey"
@@ -180,7 +180,7 @@ async function onTabKey(e: KeyboardEvent) {
 }
 
 .view-tab {
-  @apply rounded-md px-4 py-1.5 text-sm font-medium text-soft transition-colors duration-150;
+  @apply rounded-md px-4 py-1.5 text-sm font-medium text-soft transition-colors duration-150 max-md:min-h-[44px];
   @apply hover:text-strong;
 }
 

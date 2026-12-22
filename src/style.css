@@ -45,13 +45,14 @@
   --color-on-warning: var(--on-warning);
   --color-on-danger: var(--on-danger);
   --color-on-info: var(--on-info);
+  /* border-* and divide-* read these before --color-*, so border-surface is the
+     border token. Without them it resolves to --color-surface: the page background. */
+  --border-color-surface: var(--border);
+  --divide-color-surface: var(--border);
   --shadow-card: var(--shadow-md);
   --shadow-card-lg: var(--shadow-lg);
 }
 
-/* Preset parity: border-surface* use the border tokens, not the background */
-@utility border-surface { border-color: var(--border); }
-@utility border-surface-strong { border-color: var(--border-strong); }
 @utility font-body { font-family: var(--font-body); }
 @utility font-heading { font-family: var(--font-heading); }
 
@@ -67,8 +68,12 @@
   }
 }
 
-[data-reveal] {
-  opacity: 0;
+/* Hidden only where the reveal can run: never in print or under reduced motion.
+   index.html's <noscript> covers JavaScript being off. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+  }
 }
 
 [data-reveal].revealed {
@@ -106,9 +111,6 @@
 
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1;
-  }
   [data-reveal].revealed {
     animation: none;
   }
@@ -135,6 +137,9 @@
 
   /* FOUC guard: hidden until theme-init sets a theme class */
   html:not(.light):not(.dark) { visibility: hidden; }
+  /* Keeps a focused element clear of the sticky header when it scrolls into view
+     (WCAG 2.4.11): the phone header's 89px plus a gap, or more with larger text. */
+  html { scroll-padding-top: max(93px, 6.5rem); }
   html.dark  { color-scheme: dark; }
   html.light { color-scheme: light; }
 
