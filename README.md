@@ -21,16 +21,17 @@ This codebase demonstrates patterns you'll use in real Vue apps:
 | Composables (reusable logic) | `src/composables/` |
 | TypeScript interfaces & types | `src/types/index.ts` |
 | Dark mode with Pinia + Tailwind CSS | `src/stores/theme.ts`, `AppHeader.vue` |
-| CSS design tokens (dark-first) | `src/style.css`, `tailwind.config.js` |
-| Reactive global provide/inject | `src/main.ts` — `categoryColors` computed |
-| Slot-based layout pattern | `src/components/layout/MainLayout.vue` |
-| Accessible HTML (ARIA, skip links) | `MainLayout.vue`, all view files |
-| Page transitions (fade + slide) | `MainLayout.vue` |
+| Design tokens wired into Tailwind v4 | `src/style.css` (tokens from `@nerajno/dialects`) |
+| Accessible HTML (ARIA, skip link) | `src/App.vue`, all view files |
+| Accessible tabs, kept in the URL | `src/components/goals/YearBoard.vue` |
+| Motion that respects `prefers-reduced-motion` | `src/style.css`, `src/components/goals/GoalTally.vue` |
+| Prerendering a Vue app to static HTML | `src/entry-server.ts`, `scripts/prerender.mjs` |
 | Dynamic route params (`/year/:year`) | `src/router/index.ts`, `src/views/YearPage.vue` |
 
 ## Features
-- Track yearly goals with progress rings per category (Talks, Projects, Articles)
-- Accordion checklists for individual items within each category
+- One column per goal (Talks, Projects, Articles), with a tally of filled and open slots
+- Every shipped item listed with its date and a link to the source
+- Board view (by goal) and Log view (by month)
 - Year-over-year archives page with historical data
 - Per-year detail view with full breakdown and reflections
 - Dark mode toggle, persisted to localStorage
@@ -46,6 +47,8 @@ This codebase demonstrates patterns you'll use in real Vue apps:
 | `/current` | CurrentYear | This year's dashboard |
 | `/archives` | Archives | All years at a glance |
 | `/year/:year` | YearDetail | Full breakdown for a specific year |
+| `/history` | History | How the tracker started and changed |
+| `/privacy` | Privacy | Privacy note |
 | `/*` | NotFound | 404 fallback |
 
 ## Tech Stack
@@ -85,34 +88,46 @@ npm run preview
 ```
 src/
 ├── components/
+│   ├── goals/
+│   │   ├── YearBoard.vue       # One year: verdict, Board/Log tabs
+│   │   ├── GoalColumn.vue      # One goal: count, tally, status, shipped items
+│   │   ├── GoalTally.vue       # The row of filled and open slots
+│   │   ├── GoalStatus.vue      # Status pill (shape + text)
+│   │   └── ShippingLog.vue     # The year's items by month
 │   ├── layout/
 │   │   ├── AppHeader.vue       # Nav, dark mode toggle
 │   │   └── AppFooter.vue       # Site footer
-│   ├── AccordionWithCheckboxes.vue  # Expandable item lists
-│   ├── PostOpSection.vue       # Year-end reflections block
-│   ├── ProgressCard.vue        # Animated SVG progress ring
-│   └── ProgressBar.vue         # Linear progress bar
+│   ├── BuildPrompt.vue         # Copyable prompt for building your own tracker
+│   └── PostOpSection.vue       # Year-end reflections block
 ├── composables/
-│   ├── useLocalStorage.ts      # Read/write to localStorage
 │   └── useReveal.ts            # Scroll-reveal animation trigger
 ├── data/
+│   ├── buildPrompt.ts          # Text of the build prompt
 │   └── years.ts                # All goal data (initialYears)
 ├── router/
 │   └── index.ts                # All routes (lazy loaded)
+├── seo/                        # Page meta, structured data, sitemap, llms.txt
 ├── stores/
-│   ├── progress.ts             # Pinia store — getters/actions over year data
-│   └── theme.ts                # Pinia store — dark/light mode, persisted to localStorage
+│   ├── progress.ts             # Pinia store: getters/actions over year data
+│   └── theme.ts                # Pinia store: dark/light mode, persisted to localStorage
 ├── types/
 │   └── index.ts                # Shared TypeScript interfaces
+├── utils/
+│   ├── answers.ts              # One-sentence summaries of a year or the record
+│   └── goals.ts                # Goal standing, dates, record facts
 ├── views/
 │   ├── AboutPage.vue           # Landing / philosophy page
-│   ├── ArchivesPage.vue        # Year grid overview
+│   ├── ArchivesPage.vue        # All years, one row each
 │   ├── CurrentYearPage.vue     # Current year dashboard
 │   ├── HistoryPage.vue         # Project history timeline
 │   ├── NotFoundPage.vue        # 404 page
+│   ├── PrivacyPage.vue         # Privacy note
 │   └── YearPage.vue            # Per-year detail view
-├── style.css                   # Tailwind import, theme tokens, global styles
-└── main.ts                     # App entry
+├── App.vue                     # Page shell: skip link, header, main, footer
+├── app.ts                      # App factory shared by browser and prerender
+├── entry-server.ts             # Prerender entry
+├── main.ts                     # Browser entry
+└── style.css                   # Tailwind import, theme tokens, global styles
 ```
 
 ## How to Add Your Own Data
@@ -153,53 +168,35 @@ Building something commercial? Read [Licensing](#licensing) first: the design to
 - [ ] Complete the boilerplate/fork section in `AboutPage.vue`
 
 ### Features
-- [ ] Add a 2026 goals section to the current year dashboard
 - [ ] Add a "copy to clipboard" button for sharing a year's progress summary
 - [ ] Add an RSS or JSON feed for updates (good for API/composable learning)
-- [ ] Persist checkbox state per-year, not just globally (currently uses flat keys)
 
 ### Code Quality
 - [ ] Add JSDoc comments to all TypeScript interfaces in `src/types/index.ts`
 - [ ] Add comments to `progress.ts` store getters explaining the logic
-- [ ] Document each composable (`useLocalStorage`, `useTheme`) with usage examples
-- [ ] Replace `any` types in `AccordionWithCheckboxes.vue` with proper interfaces
+- [ ] Document the `useReveal` composable with a usage example
 
 ### Accessibility
 > WCAG 2.2 audit findings — target Level AA conformance.
 
-**Critical (Level A)**
-- [ ] `index.html` — Add `lang="en"` to `<html>` (SC 1.1.1 / 3.1.1)
-- [ ] `AccordionWithCheckboxes.vue` — Add `aria-label` to chevron SVG icon (SC 1.1.1)
-- [ ] `AccordionWithCheckboxes.vue` — Wrap checkbox groups in `<fieldset>` + `<legend>` (SC 3.3.2)
-
 **High (Level AA)**
-- [ ] All routes — Implement per-route `document.title` updates (SC 2.4.2)
-- [ ] `AccordionWithCheckboxes.vue` — Verify `opacity-60` text maintains 4.5:1 contrast ratio on all backgrounds (SC 1.4.3)
 - [ ] `AppHeader.vue` — Add `scroll-padding-top` to `<html>` equal to sticky header height so anchors don't scroll behind it (SC 2.4.11)
-- [ ] `ProgressCard.vue` — Remove `tabindex="0"` from non-interactive region div, or give it a meaningful interactive role (SC 4.1.2)
-
-**Medium (Level AA)**
-- [ ] `AccordionWithCheckboxes.vue` — Ensure checkbox touch targets are at least 24×24 CSS px; prefer 44×44 px (SC 2.5.8)
-- [ ] `CurrentYearPage.vue` — Extend `aria-live` coverage to accordion expand/collapse state changes (SC 4.1.3)
-- [ ] `YearPage.vue` — Add `aria-label` to back button to clarify its destination (SC 2.4.3)
 
 **Ongoing**
-- [ ] Test all pages with a screen reader (VoiceOver / NVDA) after above fixes
+- [ ] Test all pages with a screen reader (VoiceOver / NVDA)
 - [ ] Verify focus order is correct after route transitions
 
 ### Testing
 - [ ] Add unit tests for Pinia store getters (`calculateOverallProgress`, `getYearData`)
-- [ ] Add component tests for `ProgressCard` and `AccordionWithCheckboxes`
+- [ ] Add component tests for `YearBoard` and the goal components
 - [ ] Add a basic E2E smoke test (Playwright) covering the main routes
 
 ### Developer Experience
 - [ ] Add a `.env.example` file documenting any env vars
 - [ ] Add a `CONTRIBUTING.md` with a step-by-step guide for first-time contributors
-- [ ] Set up GitHub Actions CI to run `npm run build` on every PR
 
 ### Deployment
 - [ ] Configure `vite.config.ts` base path for GitHub Pages if needed
-- [ ] Add a `netlify.toml` or `vercel.json` for SPA redirect rules (`/* -> /index.html`)
 - [ ] Document the deploy process in README
 
 ## Contributing
