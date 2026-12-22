@@ -29,6 +29,13 @@ const visible = computed(() =>
   filter.value === 'all' ? entries.value : entries.value.filter((e) => e.item.category === filter.value)
 );
 
+/** Announced after a filter change; empty until then so nothing is read on load. */
+const filterStatus = ref('');
+function setFilter(value: string) {
+  filter.value = value;
+  filterStatus.value = `${visible.value.length} ${visible.value.length === 1 ? 'item' : 'items'} shown`;
+}
+
 const months = computed(() => {
   const groups: { label: string; entries: typeof entries.value }[] = [];
   for (const entry of visible.value) {
@@ -61,16 +68,17 @@ const filters = computed(() => [
           type="button"
           class="log-filter"
           :aria-pressed="filter === f.value"
-          @click="filter = f.value"
+          @click="setFilter(f.value)"
         >
           {{ f.label }} <span class="log-filter-count">{{ f.count }}</span>
         </button>
       </div>
     </div>
 
+    <p class="sr-only" role="status">{{ filterStatus }}</p>
     <p v-if="months.length === 0" class="log-empty">Nothing shipped in this goal yet.</p>
 
-    <ol class="log" aria-live="polite">
+    <ol class="log">
       <li v-for="month in months" :key="month.label" class="log-month">
         <div class="log-month-head">
           <h3 class="log-month-label">{{ month.label }}</h3>
@@ -123,7 +131,7 @@ const filters = computed(() => [
 
 .log-filter {
   @apply rounded-full border border-surface-strong bg-surface-card px-3 py-1.5 text-xs font-medium text-body;
-  @apply transition-colors duration-150 hover:bg-surface-alt;
+  @apply transition-colors duration-150 hover:bg-surface-alt max-md:min-h-[44px];
 }
 .log-filter[aria-pressed='true'] {
   @apply border-strong bg-strong text-surface;
@@ -138,7 +146,7 @@ const filters = computed(() => [
 }
 
 .log-month {
-  @apply grid gap-x-8 gap-y-2 border-b border-surface px-5 py-4 last:border-b-0 md:grid-cols-[11rem_1fr];
+  @apply grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-2 border-b border-surface px-5 py-4 last:border-b-0 md:grid-cols-[11rem_minmax(0,1fr)];
 }
 
 .log-month-label {
@@ -163,12 +171,13 @@ const filters = computed(() => [
 
 .log-entry {
   @apply grid items-baseline gap-x-4 gap-y-0.5 py-1.5 text-sm;
-  grid-template-columns: 5.5rem 1fr auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   grid-template-areas: 'tag title date' '. host host';
 }
-@media (min-width: 1024px) {
+/* rem, so a larger browser text size keeps the stacked layout */
+@media (min-width: 64rem) {
   .log-entry {
-    grid-template-columns: 5.5rem 1fr 12rem 2.5rem;
+    grid-template-columns: 5.5rem minmax(0, 1fr) 14rem 2.5rem;
     grid-template-areas: 'tag title host date';
   }
 }
@@ -181,6 +190,7 @@ const filters = computed(() => [
 .log-title {
   grid-area: title;
   @apply flex flex-col font-medium text-strong;
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 .log-link {

@@ -95,15 +95,15 @@ const hiddenOnMobile = computed(() => Math.max(cards.value.length - MOBILE_PREVI
               <span class="sr-only">(opens in a new tab)</span>
             </template>
           </span>
+          <span class="goal-row-slot" :class="card.pastGoal ? 'text-accent-2' : 'text-soft'">
+            <span class="md:max-lg:sr-only">slot </span>{{ card.slot }}/{{ goal.total }}
+          </span>
           <span class="goal-row-meta">
+            <span v-if="i === 0" class="font-bold text-accent">latest</span>
             <span v-if="!card.item.link?.url" class="goal-row-nosource">no source</span>
             <span v-if="card.event">{{ card.event }} ·</span>
-            <span>{{ card.when }}</span>
-            <span v-if="!card.event && card.host">· {{ card.host }}</span>
-            <span class="goal-row-slot">
-              <span v-if="i === 0" class="font-bold text-accent">latest</span>
-              <span :class="card.pastGoal ? 'text-accent-2' : 'text-soft'">slot {{ card.slot }}/{{ goal.total }}</span>
-            </span>
+            <span>{{ card.when }}{{ !card.event && card.host ? ' ·' : '' }}</span>
+            <span v-if="!card.event && card.host">{{ card.host }}</span>
           </span>
         </component>
       </li>
@@ -175,7 +175,8 @@ const hiddenOnMobile = computed(() => Math.max(cards.value.length - MOBILE_PREVI
 }
 
 .goal-row {
-  @apply grid gap-0.5 px-5 py-3 no-underline transition-colors duration-150;
+  @apply grid items-baseline gap-x-3 gap-y-0.5 px-5 py-3 no-underline transition-colors duration-150;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 a.goal-row:hover {
@@ -191,19 +192,25 @@ a.goal-row:focus-visible {
 .goal-row-title {
   @apply text-sm font-medium text-strong;
   text-wrap: pretty;
+  overflow-wrap: anywhere;
 }
 
 .goal-row-meta {
-  @apply flex flex-wrap items-baseline gap-x-1.5 text-xs text-muted;
+  @apply col-span-2 flex flex-wrap items-baseline gap-x-1.5 text-xs text-muted;
+}
+
+.goal-row-meta > span {
+  @apply min-w-0;
+  overflow-wrap: anywhere;
 }
 
 .goal-row-slot {
-  @apply ml-auto flex items-baseline gap-2 pl-2;
+  @apply text-xs whitespace-nowrap;
   font-variant-numeric: tabular-nums;
 }
 
 .goal-more {
-  @apply mx-3 my-3 rounded-lg border border-surface-strong bg-surface-card py-2.5 text-sm font-medium text-strong;
+  @apply mx-3 my-3 min-h-[44px] rounded-lg border border-surface-strong bg-surface-card py-2.5 text-sm font-medium text-strong;
   @apply transition-colors duration-150 hover:bg-surface;
 }
 

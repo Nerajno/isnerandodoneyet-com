@@ -149,16 +149,17 @@ const rows = computed(() =>
 }
 
 .record-row {
-  @apply grid items-center gap-x-8 gap-y-4 px-5 py-5 no-underline transition-colors duration-150;
+  @apply grid items-center gap-x-6 gap-y-4 px-5 py-5 no-underline transition-colors duration-150;
   grid-template-columns: 1fr auto;
   grid-template-areas:
     'year chevron'
     'goals goals'
     'shipped shipped';
 }
-@media (min-width: 1024px) {
+/* rem, so a larger browser text size keeps the stacked layout */
+@media (min-width: 64rem) {
   .record-row {
-    grid-template-columns: 15rem 1fr 10rem auto;
+    grid-template-columns: 16.5rem minmax(0, 1fr) 10rem auto;
     grid-template-areas: 'year goals shipped chevron';
   }
 }
@@ -186,19 +187,15 @@ const rows = computed(() =>
 .record-goals {
   grid-area: goals;
   @apply grid gap-x-6 gap-y-3;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-@media (min-width: 640px) {
-  .record-goals {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+  /* As many columns as fit the text: four on wide screens, two on phones. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
 }
 
 .record-goal {
   @apply flex min-w-0 flex-col gap-1.5;
 }
 .record-goal-head {
-  @apply flex items-baseline justify-between gap-2 text-xs text-soft;
+  @apply flex min-w-max items-baseline justify-between gap-1.5 text-xs text-soft;
 }
 .record-goal-count {
   @apply inline-flex items-center gap-1 font-bold;
