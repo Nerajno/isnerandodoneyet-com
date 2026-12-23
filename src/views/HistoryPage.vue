@@ -67,8 +67,8 @@ const timeline: TimelineEntry[] = [
     year: 2023,
     title: 'Writing Volume',
     description:
-      '5 articles published — the writing pace accelerated. Conference work pulled toward the "How !To Be Mentored" talk that would become a recurring keynote thread across future years.',
-    highlights: ['5 articles published', 'KittLabs talk — Tackling 10 Tech Terrors', 'ConnectTech talk — Essential People Skills'],
+      '4 articles published — the writing pace accelerated. Conference work pulled toward the "How !To Be Mentored" talk that would become a recurring keynote thread across future years.',
+    highlights: ['4 articles published', 'KittLabs talk — Tackling 10 Tech Terrors', 'ConnectTech talk — Essential People Skills'],
   },
   {
     year: 2024,

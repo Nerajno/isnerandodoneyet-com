@@ -7,7 +7,7 @@ export const initialYears: YearlyData[] = [
     items: [
       { total: 10, completed: 10, title: 'Talks', category: 'Talks' },
       { total: 10, completed: 5, title: 'Projects', category: 'Projects' },
-      { total: 10, completed: 16, title: 'Articles', category: 'Articles' },
+      { total: 10, completed: 19, title: 'Articles', category: 'Articles' },
       // SPECIAL CONSIDERATION — tracked off-site for now; uncomment to show on the dashboard
       // { total: 5, completed: 0, title: 'Mentorship', category: 'Mentorship' },
       // { total: 5, completed: 0, title: 'Leadership', category: 'Leadership' },
@@ -168,7 +168,7 @@ export const initialYears: YearlyData[] = [
         },
       },
 
-      // ARTICLES - 16 completed
+      // ARTICLES - 19 completed
       {
         date: 'February 25, 2026',
         text: 'Published: Perfected Imperfection: My 2025 Journey from Junior to Competent~ish Mid-Level Developer',
@@ -327,6 +327,36 @@ export const initialYears: YearlyData[] = [
         link: {
           url: 'https://developingdvlpr.com/blog/buttons-vs-links-choosing-the-right-element',
           text: 'Buttons vs. Links',
+        },
+      },
+      {
+        date: 'December 3, 2026',
+        text: 'Published: Why I Keep a Learning Garden (and What Happened When I Stopped)',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/why-i-keep-a-learning-garden',
+          text: 'Why I Keep a Learning Garden',
+        },
+      },
+      {
+        date: 'December 17, 2026',
+        text: 'Published: Flowers or Food: What Your Digital Garden Is Actually Growing',
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/flowers-or-food-what-your-digital-garden-is-growing',
+          text: 'Flowers or Food',
+        },
+      },
+      {
+        date: 'December 22, 2026',
+        text: "Published: Gifts You Can Fork: A Developer's Season-of-Giving List",
+        category: 'Articles',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/blog/gifts-you-can-fork-developers-season-of-giving',
+          text: 'Gifts You Can Fork',
         },
       },
     ],
@@ -625,7 +655,7 @@ export const initialYears: YearlyData[] = [
     items: [
       { total: 10, completed: 2, title: 'Talks', category: 'Talks' },
       { total: 10, completed: 0, title: 'Projects', category: 'Projects' },
-      { total: 10, completed: 5, title: 'Articles', category: 'Articles' },
+      { total: 10, completed: 4, title: 'Articles', category: 'Articles' },
     ],
     updates: [
       // TALKS - 2 completed
@@ -650,7 +680,7 @@ export const initialYears: YearlyData[] = [
         },
       },
 
-      // ARTICLES - 5 completed
+      // ARTICLES - 4 completed
       {
         date: 'May 3, 2023',
         text: 'Published: So ... This is Your 1st Tech Conference : #VolunteerEdition',
@@ -679,16 +709,6 @@ export const initialYears: YearlyData[] = [
         link: {
           url: 'https://developingdvlpr.com/blog/how-to-be-mentored',
           text: 'How !To Be Mentored'
-        },
-      },
-      {
-        date: 'November 27, 2023',
-        text: 'Published: Now What - How To Keep Learning after Landing the 1st Tech Job',
-        category: 'Articles',
-        year: 2023,
-        link: {
-          url: 'https://developingdvlpr.com/blog/now-what-how-to-keep-learning-after-landing-the-1st-tech-job',
-          text: 'Now What - Keep Learning',
         },
       },
       {
