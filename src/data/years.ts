@@ -5,16 +5,26 @@ export const initialYears: YearlyData[] = [
   {
     year: 2026,
     items: [
-      { total: 10, completed: 10, title: 'Talks', category: 'Talks' },
+      { total: 10, completed: 11, title: 'Talks', category: 'Talks' },
       { total: 10, completed: 5, title: 'Projects', category: 'Projects' },
       { total: 10, completed: 16, title: 'Articles', category: 'Articles' },
       // SPECIAL CONSIDERATION — tracked off-site for now; uncomment to show on the dashboard
       // { total: 5, completed: 0, title: 'Mentorship', category: 'Mentorship' },
       // { total: 5, completed: 0, title: 'Leadership', category: 'Leadership' },
     ],
-    notes: 'Talks goal hit with 10 stages from Devnexus to TechBash, and articles blew past the goal on the back of the 8-part Vue 3 Fundamentals series. Projects remain the gap, with the DevelopingDvlpr rebuild, the Dialects design-token layer, Learnt, the Learning Garden and IsNerandoDoneYet v3 shipped so far.',
+    notes: 'Talks goal passed with 11 talks from CodeMash to TechBash, and articles blew past the goal on the back of the 8-part Vue 3 Fundamentals series. Projects remain the gap, with the DevelopingDvlpr rebuild, the Dialects design-token layer, Learnt, the Learning Garden and IsNerandoDoneYet v3 shipped so far.',
     updates: [
-      // TALKS - 10 completed
+      // TALKS - 11 completed
+      {
+        date: 'January 2026',
+        text: 'Lightning Talk: How !To Be Mentored || CodeMash 2026',
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://www.youtube.com/watch?v=31ENjI1iy0s',
+          text: 'How !To Be Mentored || CodeMash 2026',
+        },
+      },
       {
         date: 'March 2026',
         text: "The Engineer's Guide to Socialization: DB Associations as Networking Patterns || Devnexus 2026",
@@ -81,7 +91,7 @@ export const initialYears: YearlyData[] = [
         category: 'Talks',
         year: 2026,
         link: {
-          url: 'https://developingdvlpr.com/speaking',
+          url: 'https://www.youtube.com/watch?v=g2HgvqrjAWo',
           text: 'Beyond SEO || Commit Your Code 2026',
         },
       },
@@ -394,7 +404,7 @@ export const initialYears: YearlyData[] = [
         category: 'Talks',
         year: 2025,
         link: {
-          url: 'https://developingdvlpr.com/speaking',
+          url: 'https://www.youtube.com/watch?v=LrBPg6upt9I',
           text: "Social Goodness || Civic Hacking || DevOps Days Atlanta 2025",
         },
       },
@@ -404,7 +414,7 @@ export const initialYears: YearlyData[] = [
         category: 'Talks',
         year: 2025,
         link: {
-          url: 'https://developingdvlpr.com/speaking',
+          url: 'https://www.youtube.com/watch?v=Y6uvmibXZww',
           text: 'And It Was Written || Carolina Codes 2025',
         },
       },
@@ -424,7 +434,7 @@ export const initialYears: YearlyData[] = [
         category: 'Talks',
         year: 2025,
         link: {
-          url: 'https://developingdvlpr.com/speaking',
+          url: 'https://www.youtube.com/watch?v=T1BCnQt9oYI',
           text: 'Negotiation is the Key || Magnolia Conf 2025',
         },
       },
@@ -547,13 +557,13 @@ export const initialYears: YearlyData[] = [
   {
     year: 2024,
     items: [
-      { total: 10, completed: 2, title: 'Talks', category: 'Talks' },
+      { total: 10, completed: 3, title: 'Talks', category: 'Talks' },
       { total: 10, completed: 0, title: 'Projects', category: 'Projects' },
       { total: 10, completed: 2, title: 'Articles', category: 'Articles' },
       { total: 5, completed: 2, title: 'Media', category: 'Media' },
     ],
     updates: [
-      // TALKS - 2 completed
+      // TALKS - 3 completed
       {
         date: 'March 2024',
         text: 'Unlocked: Growing Your Skills Through Open Source Development And Civic Hacking || Orlando Code Camp 2024',
@@ -565,12 +575,22 @@ export const initialYears: YearlyData[] = [
         },
       },
       {
-        date: 'October 2024',
+        date: 'June 2024',
+        text: 'A Lightning Talk On Lightning Talks Part One || Atlanta Java Users Group 2024',
+        category: 'Talks',
+        year: 2024,
+        link: {
+          url: 'https://www.youtube.com/watch?v=trT4xB2q0sk',
+          text: 'A Lightning Talk On Lightning Talks || Atlanta Java Users Group 2024',
+        },
+      },
+      {
+        date: 'November 2024',
         text: 'How to Conference: A User Guide || ConnectTech 2024',
         category: 'Talks',
         year: 2024,
         link: {
-          url: 'https://developingdvlpr.com/speaking',
+          url: 'https://www.youtube.com/watch?v=kpL0lGjem1I',
           text: 'How to Conference || ConnectTech 2024',
         },
       },
@@ -731,18 +751,21 @@ export const initialYears: YearlyData[] = [
         },
       },
       {
-        date: 'April 28, 2022',
-        text: 'Talk accepted to',
+        date: 'September 13, 2022',
+        text: 'How !To Be Mentored || MagnoliaJS 2022',
         category: 'Talks',
         year: 2022,
-        link: { url: 'https://www.MagnoliaJS.com/', text: 'MagnoliaJS' },
+        link: {
+          url: 'https://www.youtube.com/watch?v=_iG104zlKvs',
+          text: 'How !To Be Mentored || MagnoliaJS 2022',
+        },
       },
       {
         date: 'July 3, 2022',
         text: 'Talk accepted to',
         category: 'Talks',
         year: 2022,
-        link: { url: 'https://www.refactr.tech/', text: 'Refactr' },
+        link: { url: 'https://www.youtube.com/watch?v=j5ICpdbSpiM', text: 'Refactr' },
       },
       {
         date: 'July 30, 2022',
@@ -772,11 +795,14 @@ export const initialYears: YearlyData[] = [
         },
       },
       {
-        date: 'September 25, 2022',
-        text: 'Speaking at',
+        date: 'October 2022',
+        text: 'Demystifying Opensource Development (with Glenn Renfro) || Atlanta Java Users Group 2022',
         category: 'Talks',
         year: 2022,
-        link: { url: 'https://www.meetup.com/atlantajug/', text: 'ATLJUG' },
+        link: {
+          url: 'https://www.youtube.com/watch?v=gI2Vmq2hzsQ',
+          text: 'Demystifying Opensource Development || Atlanta Java Users Group 2022',
+        },
       },
       {
         date: 'October 2022',
@@ -794,7 +820,7 @@ export const initialYears: YearlyData[] = [
         category: 'Talks',
         year: 2022,
         link: {
-          url: 'https://twitter.com/nerajno/status/1591142693820067840?s=20&t=wbDw7NqFSwXBSTc6U6ldYg',
+          url: 'https://www.youtube.com/watch?v=DFF2YHEIWzY',
           text: 'Open-Sourced Learning',
         },
       },
@@ -866,7 +892,7 @@ export const initialYears: YearlyData[] = [
       { total: 10, completed: 0, title: 'Talks', category: 'Talks' },
       { total: 10, completed: 0, title: 'Projects', category: 'Projects' },
       { total: 10, completed: 1, title: 'Articles', category: 'Articles' },
-      { total: 5, completed: 1, title: 'Media', category: 'Media' },
+      { total: 5, completed: 2, title: 'Media', category: 'Media' },
     ],
     updates: [
       // ARTICLES - 1 completed
@@ -881,15 +907,25 @@ export const initialYears: YearlyData[] = [
         },
       },
 
-      // MEDIA - 1 completed
+      // MEDIA - 2 completed
       {
-        date: 'October 2021',
-        text: 'Lightning Talk: Leveraging Developer Community || Virtual Coffee',
+        date: 'March 2021',
+        text: 'Lightning Talk: READMEs: yup, they are magical || Virtual Coffee',
         category: 'Media',
         year: 2021,
         link: {
-          url: 'https://www.youtube.com/playlist?list=PLh9uT23TA65infGqUUaVibI0IssI0G6NY',
-          text: 'Virtual Coffee Lightning Talk',
+          url: 'https://www.youtube.com/watch?v=SSjuUhkeqoo',
+          text: 'READMEs: yup, they are magical || Virtual Coffee',
+        },
+      },
+      {
+        date: 'May 2021',
+        text: 'Podcast: Keeping Momentum, Community, and Socialization as a Service || Virtual Coffee Podcast',
+        category: 'Media',
+        year: 2021,
+        link: {
+          url: 'https://www.youtube.com/watch?v=xZt4S5pnrPA',
+          text: 'Keeping Momentum, Community, and Socialization || Virtual Coffee Podcast',
         },
       },
     ],
