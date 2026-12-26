@@ -5,16 +5,16 @@ export const initialYears: YearlyData[] = [
   {
     year: 2026,
     items: [
-      { total: 10, completed: 11, title: 'Talks', category: 'Talks' },
+      { total: 10, completed: 12, title: 'Talks', category: 'Talks' },
       { total: 10, completed: 5, title: 'Projects', category: 'Projects' },
       { total: 10, completed: 19, title: 'Articles', category: 'Articles' },
       // SPECIAL CONSIDERATION — tracked off-site for now; uncomment to show on the dashboard
       // { total: 5, completed: 0, title: 'Mentorship', category: 'Mentorship' },
       // { total: 5, completed: 0, title: 'Leadership', category: 'Leadership' },
     ],
-    notes: 'Talks goal passed with 11 talks from CodeMash to TechBash, and articles blew past the goal on the back of the 8-part Vue 3 Fundamentals series. Projects remain the gap, with the DevelopingDvlpr rebuild, the Dialects design-token layer, Learnt, the Learning Garden and IsNerandoDoneYet v3 shipped so far.',
+    notes: 'Talks goal passed with 12 talks from CodeMash to TechBash, and articles blew past the goal on the back of the 8-part Vue 3 Fundamentals series. Projects remain the gap, with the DevelopingDvlpr rebuild, the Dialects design-token layer, Learnt, the Learning Garden and IsNerandoDoneYet v3 shipped so far.',
     updates: [
-      // TALKS - 11 completed
+      // TALKS - 12 completed
       {
         date: 'January 2026',
         text: 'Lightning Talk: How !To Be Mentored || CodeMash 2026',
@@ -53,6 +53,16 @@ export const initialYears: YearlyData[] = [
         link: {
           url: 'https://developingdvlpr.com/speaking',
           text: 'Back to Basics || Boise Code Camp 2026',
+        },
+      },
+      {
+        date: 'May 2026',
+        text: 'Lightning Talk: Teach What You Know || VueConf US 2026',
+        category: 'Talks',
+        year: 2026,
+        link: {
+          url: 'https://developingdvlpr.com/speaking',
+          text: 'Teach What You Know || VueConf US 2026',
         },
       },
       {
