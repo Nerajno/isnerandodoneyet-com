@@ -81,6 +81,13 @@ npm run build
 
 # Preview production build locally
 npm run preview
+
+# Unit tests: goal math, dates, and that every count matches the items logged
+npm test
+
+# Browser tests against the production build (run `npm run build` first)
+npx playwright install chromium   # once
+npm run test:e2e
 ```
 
 ## Project Structure
@@ -189,7 +196,7 @@ Building something commercial? Read [Licensing](#licensing) first: the design to
 ### Testing
 - [ ] Add unit tests for Pinia store getters (`calculateOverallProgress`, `getYearData`)
 - [ ] Add component tests for `YearBoard` and the goal components
-- [ ] Add a basic E2E smoke test (Playwright) covering the main routes
+- [x] Add a basic E2E smoke test (Playwright) covering the main routes
 
 ### Developer Experience
 - [ ] Add a `.env.example` file documenting any env vars
