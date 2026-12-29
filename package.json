@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "vue-tsc -b",
-    "check:prerender": "node scripts/check-prerender.mjs"
+    "check:prerender": "node scripts/check-prerender.mjs",
+    "test": "node --import ./tests/ts-resolve.mjs --test tests/unit/*.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@nerajno/dialects": "github:Nerajno/dvlpr-dialects#v0.2.0",
@@ -20,6 +22,7 @@
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
     "@vitejs/plugin-vue": "^5.2.1",
     "@vue/tsconfig": "^0.7.0",
